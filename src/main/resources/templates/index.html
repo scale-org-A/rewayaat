@@ -1,0 +1,1621 @@
+<!doctype html>
+<html th:lang="${htmlLang} ?: 'en'" th:dir="${htmlDir} ?: 'ltr'" lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${seoTitle}">Shia Hadith Database — Search 50,000+ Narrations in Arabic &amp; English</title>
+    <meta name="description" th:content="${seoDescription}" content="Search 50,000+ Shia hadith in Arabic and English. Browse Al-Kafi, Nahj al-Balagha, Man La Yahduruh al-Faqih and more, with similar narrations and Quranic insights."/>
+    <meta name="author" content="The Hadith Database"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+    <!--/* Absolute, and always on the canonical host: rewayaat.info mirrors this app, and a
+         relative "/" made the mirror declare itself canonical, splitting the site in two. */-->
+    <link rel="canonical" th:href="${canonicalUrl}" href="https://rewayaat.info/"/>
+    <!--/* The home page's own hreflang pair. Every other page pair declares itself through
+         fragments/site.html, which this template predates and does not use; the home page
+         was the one pair a crawler could only learn from the sitemap. That is the weaker
+         signal of the two, and it was missing from the highest-priority URL on the site.
+         Both entries appear on both pages, each naming the other and itself, because a
+         one-sided pair is discarded. */-->
+    <th:block th:if="${hreflangAlternates != null}">
+        <link th:each="alt : ${hreflangAlternates}" rel="alternate"
+              th:hreflang="${alt.key}" th:href="${alt.value}"/>
+    </th:block>
+    <!--/* Search result pages are thin and unbounded; they consolidate onto the home page. */-->
+    <meta th:if="${robotsDirective != null}" name="robots" th:content="${robotsDirective}"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:site_name" content="HDP - The Hadith Database"/>
+    <meta property="og:title" th:content="${seoTitle}" content="Shia Hadith Database — Search 50,000+ Narrations in Arabic &amp; English"/>
+    <meta property="og:description" th:content="${seoDescription}" content="Search 50,000+ Shia hadith in Arabic and English. Browse Al-Kafi, Nahj al-Balagha and more."/>
+    <meta property="og:url" th:content="${canonicalUrl}" content="https://rewayaat.info/"/>
+    <meta property="og:image" content="https://rewayaat.info/img/share-card.png"/>
+    <meta property="og:image:width" content="1200"/>
+    <meta property="og:image:height" content="630"/>
+    <meta property="og:image:alt" content="Rewayaat — a searchable database of Shia hadith in Arabic and English"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:title" th:content="${seoTitle}" content="Shia Hadith Database — Search 50,000+ Narrations in Arabic &amp; English"/>
+    <meta name="twitter:description" th:content="${seoDescription}" content="Search 50,000+ Shia hadith in Arabic and English."/>
+    <meta name="twitter:image" content="https://rewayaat.info/img/share-card.png"/>
+    <meta name="twitter:image:alt" content="Rewayaat — a searchable database of Shia hadith in Arabic and English"/>
+    <script type="application/ld+json" th:utext="${jsonLd}"></script>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css" rel="stylesheet"/>
+    <link href="/css/sweetalert.css" rel="stylesheet" th:href="@{/css/sweetalert.css}"/>
+    <link href="/css/noty.css" rel="stylesheet" th:href="@{/css/noty.css}"/>
+    <link href="/css/manuscript.css" rel="stylesheet" th:href="@{/css/manuscript.css}"/>
+    <link href="/css/bookshelf.css" rel="stylesheet" th:href="@{/css/bookshelf.css}"/>
+    <!--/* In the head, not in the home-content fragment where it used to sit. That
+         fragment is inside #welcome, which Vue owns: on a search page Vue takes the
+         section down and the <link> went with it, so the narrator strip over a set of
+         results was styled by manuscript.css alone and the cards in it never turned
+         navy. A stylesheet has no business living inside a reactive subtree. */-->
+    <link href="/css/narrator-cards.css" rel="stylesheet" th:href="@{/css/narrator-cards.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=Cormorant+Garamond:wght@500;600;700&family=Scheherazade+New:wght@400;700&family=Aref+Ruqaa+Ink:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap"
+          rel="stylesheet"/>
+    <link href="/css/pace.css" rel="stylesheet" th:href="@{/css/pace.css}"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+          crossorigin="anonymous" referrerpolicy="no-referrer"/>
+</head>
+
+<body>
+<th:block th:replace="~{fragments/facet-icons :: sprite}"></th:block>
+<div id="latest-news-bar" class="small text-center py-1"></div>
+
+<nav class="navbar navbar-expand-lg sticky-top site-nav">
+    <div class="container">
+        <div class="navbar-top w-100 d-flex align-items-center flex-wrap gap-3">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="/"
+               th:href="@{${arPrefix} ?: '' } + '/'">
+                <img th:if="${academyHost}" src="/img/Alilogov2-transparent.png"
+                     th:src="${isArabic} ? @{/img/Alilogov2-ar-transparent.png} : @{/img/Alilogov2-transparent.png}"
+                     class="brand-logo--full brand-logo--full-v2 d-none d-md-block"
+                     alt="ALI Logo" th:alt="#{footer.academyFull}"/>
+                <img th:if="${academyHost}" src="/img/ali_icon.png" th:src="@{/img/ali_icon.png}" class="brand-logo--icon d-md-none" alt="ALI"/>
+                <img th:unless="${academyHost}" src="/img/hdb-emblem.webp"
+                     th:src="@{/img/hdb-emblem.webp}" class="brand-logo--emblem"
+                     width="300" height="304" alt="The Hadith Database" th:alt="#{site.name}"/>
+            </a>
+            <div class="d-none d-md-flex home-nav-links">
+                <!--/* No Search link. On this page the field is the page; everywhere else
+                     the navbar carries the field itself, which is what the link was
+                     standing in for. */-->
+                <a href="#browse" class="home-nav-link"><i class="fa fa-layer-group" aria-hidden="true"></i><span th:text="#{nav.browse}">Browse</span></a>
+                <a href="/narrators" th:href="@{${arPrefix} ?: '' } + '/narrators'" class="home-nav-link"><i class="fa fa-users" aria-hidden="true"></i><span th:text="#{nav.rijal}">Rijāl</span></a>
+                <a href="/about" th:href="@{${arPrefix} ?: '' } + '/about'" class="home-nav-link"><i class="fa fa-circle-info" aria-hidden="true"></i><span th:text="#{nav.about}">About</span></a>
+            </div>
+	        <div id="queryBar" class="navbar-search">
+	            <div class="navbar-search__input">
+	                <div class="search-entry-shell">
+	                    <i class="fa fa-search search-magnifier" aria-hidden="true"></i>
+	                    <select class="form-control" id="searchTerms" multiple="multiple"></select>
+	                    <span id="searchGhostText" class="search-ghost-text" aria-hidden="true"></span>
+	                    <div class="search-entry-actions">
+	                        <div class="search-submit-menu">
+	                        <button type="button" class="btn btn-primary search-btn-with-border" id="searchBtn1">
+	                            <i class="fa fa-search search-btn__icon-mobile" aria-hidden="true"></i>
+	                            <span class="search-btn__text" th:text="#{search.button}">Search</span>
+	                            <i class="fa fa-arrow-turn-down search-btn__enter" aria-hidden="true"></i>
+	                            <i class="fa fa-chevron-down search-btn-caret" aria-hidden="true"></i>
+	                        </button>
+	                        <div class="search-mode-menu" id="searchModeDropdown" role="menu" aria-label="Search mode" th:aria-label="#{search.mode.aria}">
+	                            <button type="button" class="search-mode-option" data-mode="flexible" role="menuitem">
+	                                <i class="fa fa-arrows-left-right search-mode-option__icon" aria-hidden="true"></i>
+	                                <span class="search-mode-option__label" th:text="#{search.mode.flexible}">Flexible</span>
+	                                <span class="search-mode-option__meta" th:text="#{search.mode.flexible.desc}">Near spellings and variants; not every word required</span>
+	                                <i class="fa fa-check search-mode-option__check" aria-hidden="true"></i>
+	                            </button>
+	                            <button type="button" class="search-mode-option" data-mode="precise" role="menuitem">
+	                                <i class="fa fa-bullseye search-mode-option__icon" aria-hidden="true"></i>
+	                                <span class="search-mode-option__label" th:text="#{search.mode.precise}">Precise</span>
+	                                <span class="search-mode-option__meta" th:text="#{search.mode.precise.desc}">Every word exactly as you typed it</span>
+	                                <i class="fa fa-check search-mode-option__check" aria-hidden="true"></i>
+	                            </button>
+	                        </div>
+	                        </div>
+	                    </div>
+	                </div>
+	            </div>
+	        </div>
+            <div class="menu-context-row">
+                <div class="d-flex gap-2 top-actions flex-nowrap">
+                    <div class="auth-mobile-menu-wrapper">
+                        <button class="btn btn-dark btn-sm top-action auth-action" id="authSignInBtn" type="button">
+                            <i class="fa fa-right-to-bracket" aria-hidden="true"></i>
+                            <span class="auth-action__label" th:text="#{nav.signin}">Sign In</span>
+                        </button>
+                    </div>
+                    <div class="profile-menu d-none" id="authProfileShell">
+                        <button class="top-action profile-chip" id="authProfileBtn" type="button" aria-label="Open profile" th:aria-label="#{nav.profile.open}" aria-expanded="false">
+                            <span class="profile-chip__avatar" id="authProfileInitial">R</span>
+                            <span class="profile-chip__meta">
+                                <span class="profile-chip__name" id="authProfileName" th:text="#{nav.account}">Account</span>
+                            </span>
+                            <i class="fa fa-angle-down" aria-hidden="true"></i>
+                        </button>
+                        <div class="profile-dropdown d-none" id="authProfileMenu" aria-hidden="true"></div>
+                    </div>
+                    <!--/* Globe rather than a word: the icon reads the same in both
+                         languages, and last in the row so it sits on the outer edge,
+                         which mirrors on its own. */-->
+                    <div th:replace="~{fragments/site :: navmenu}"></div>
+                    <a th:if="${switchLocalePath != null}" class="top-action lang-toggle"
+                       th:href="@{${switchLocalePath}}"
+                       th:hreflang="${switchLocaleTag}"
+                       th:attr="data-set-locale=${switchLocaleTag}"
+                       th:title="${isArabic} ? #{lang.switchToEnglish} : #{lang.switchToArabic}"
+                       th:aria-label="${isArabic} ? #{lang.switchToEnglish} : #{lang.switchToArabic}">
+                        <i class="fa fa-globe" aria-hidden="true"></i>
+                        <span class="lang-toggle__label"
+                              th:text="${isArabic} ? #{lang.switchToEnglish} : #{lang.switchToArabic}">العربية</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-3">
+
+<h1 class="visually-hidden" th:text="#{home.h1}">Shia Hadith Database — Search 50,000+ Narrations of the Ahlul Bayt in Arabic and English</h1>
+<section id="welcome"><div th:replace="~{fragments/home-content :: body}"></div></section>
+
+<section id="hadithView" class="mb-4" v-cloak>
+    <div class="hadith-layout">
+        <div class="hadith-content">
+        <!--/* A search for a person, answered as a person. «Sahl b. Ziyad» used to return two
+             thousand narrations he stands in and no way to ask who he was; the strip appears
+             only when the query names a man the Rijal books head, and says where they leave
+             him before the narrations start. */-->
+        <div class="narrator-strip" v-if="narratorMatches.length">
+            <div class="narrator-strip__label">
+                {{ t(narratorMatches.length === 1 ? 'js.narratorStrip.one' : 'js.narratorStrip.many',
+                     narratorMatches.length === 1 ? 'A narrator by this name' : 'Narrators by this name') }}
+            </div>
+            <div class="narrator-strip__cards">
+                <div class="narrator-strip__card" v-for="narrator in narratorMatchesShown"
+                     :key="narrator.person_id">
+                    <a class="narrator-strip__link" :href="narratorUrl(narrator)">
+                        <div class="narrator-strip__name" dir="rtl" lang="ar">{{ narrator.display_ar }}</div>
+                        <!--/* The Arabic site stays Arabic: the Latin reading is for the English one. */-->
+                        <div class="narrator-strip__name-en" v-if="narrator.display_en && !arabicSite">{{ narrator.display_en }}</div>
+                        <div class="narrator-strip__matched" v-if="matchedName(narrator)">{{ matchedName(narrator) }}</div>
+                        <div class="narrator-strip__meta">
+                            <span>{{ narratorCount(narrator.entry_count, 'narrators.entries') }}</span>
+                            <span v-if="imamLine(narrator)">{{ imamLine(narrator) }}</span>
+                        </div>
+                    </a>
+                    <!--/* The direct way from a name search to the filter. nofollow: this is a
+                         tool, not a page to be indexed (issue #170, D7). */-->
+                    <a class="narrator-strip__narrations" rel="nofollow"
+                       v-if="facetsEnabled && narratorSearchHref(narrator)"
+                       :href="narratorSearchHref(narrator)">{{ tr('js.narratorStrip.narrations', 'His narrations \u2192') }}</a>
+                </div>
+                <button type="button" class="narrator-strip__more"
+                        v-if="narratorMatches.length > 3"
+                        v-on:click="narratorMatchesExpanded = !narratorMatchesExpanded">
+                    {{ narratorMatchesExpanded
+                        ? t('js.narratorStrip.fewer', 'Show fewer')
+                        : t('js.narratorStrip.more', 'Show {0} more')
+                            .replace('{0}', narratorMatches.length - 3) }}
+                </button>
+            </div>
+        </div>
+        <div class="tag-filter-bar tag-filter-bar--results mb-3"
+             v-if="collectionMode || totalHits || allNarrations.length > 0 || hasAnyPins">
+            <div class="tag-filter-bar__results-head">
+                <div>
+                    <div class="collection-hero" v-if="collectionMode">
+                        <div class="collection-hero__eyebrow" th:text="#{collection.view}">Collection View</div>
+                        <div class="results-heading-inline">
+                            <div class="collection-title-wrapper" v-if="!isEditingCollectionTitle">
+                                <h2 class="collection-hero__title mb-1">
+                                    {{ collectionTitle || 'Saved Hadith' }}
+                                    <button class="collection-title-edit" type="button"
+                                            v-on:click="startEditCollectionTitle"
+                                            aria-label="Edit collection name" th:aria-label="#{collection.editName}"
+                                            title="Edit collection name" th:title="#{collection.editName}">
+                                        <i class="fa fa-pencil" aria-hidden="true"></i>
+                                    </button>
+                                </h2>
+                            </div>
+                            <div class="collection-title-edit-wrapper" v-else>
+                                <input type="text"
+                                       class="collection-title-input"
+                                       v-model="editingCollectionTitle"
+                                       v-on:keyup.enter="saveCollectionTitle"
+                                       v-on:keyup.esc="cancelEditCollectionTitle"
+                                       ref="collectionTitleInput">
+                                <button class="icon-action collection-title-save" type="button"
+                                        v-on:click="saveCollectionTitle"
+                                        aria-label="Save" th:aria-label="#{collection.save}"
+                                        title="Save" th:title="#{collection.save}">
+                                    <i class="fa fa-check" aria-hidden="true"></i>
+                                </button>
+                                <button class="icon-action collection-title-cancel" type="button"
+                                        v-on:click="cancelEditCollectionTitle"
+                                        aria-label="Cancel" th:aria-label="#{collection.cancel}"
+                                        title="Cancel" th:title="#{collection.cancel}">
+                                    <i class="fa fa-times" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="dropdown export-inline-menu" v-if="filteredNarrationTotal > 0">
+                                <button class="icon-action export-inline-trigger"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        data-bs-auto-close="true"
+                                        aria-expanded="false"
+                                        aria-label="Export options" th:aria-label="#{collection.exportOptions}"
+                                        title="Export" th:title="#{collection.export}">
+                                    <i class="fa fa-download" aria-hidden="true"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end hadith-copy-menu">
+                                    <li>
+                                        <button class="dropdown-item"
+                                                type="button"
+                                                v-on:click="exportNarrationsPdf"
+                                                th:text="#{chapter.exportPdf}">
+                                            Export PDF
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="collection-hero__meta" v-if="resultsStatusText">{{ resultsStatusText }}</div>
+                    </div>
+                    <div class="results-heading-inline" v-else-if="totalHits || hasAnyPins">
+                        <h2 class="results-heading-title mb-0" v-if="headingParts.kind === 'narrators'">{{ headingParts.before }}<template v-for="(man, index) in headingNarrators()"><a class="results-heading-link" v-bind:key="man.id" v-bind:href="narratorPageHref(man)" v-bind:title="man.title"><bdi>{{ man.label }}</bdi></a><template v-if="index < headingNarrators().length - 1">{{ narratorJoiner }}</template></template>{{ headingParts.after }} <span class="results-heading-count">&mdash; <bdi>{{ headingParts.count }}</bdi></span></h2>
+                        <h2 class="results-heading-title mb-0" v-else>{{ resultsHeadingText }}</h2>
+                        <div class="results-heading-meta" v-if="resultsStatusText">{{ resultsStatusText }}</div>
+                        <div class="dropdown export-inline-menu" v-if="filteredNarrationTotal > 0 && allNarrations.length > 0">
+                            <button class="icon-action export-inline-trigger"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    data-bs-auto-close="true"
+                                    aria-expanded="false"
+                                    aria-label="Export options" th:aria-label="#{collection.exportOptions}"
+                                    title="Export" th:title="#{collection.export}">
+                                <i class="fa fa-download" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end hadith-copy-menu">
+                                <li>
+                                    <button class="dropdown-item"
+                                            type="button"
+                                            v-on:click="exportNarrationsPdf"
+                                            th:text="#{chapter.exportPdf}">
+                                        Export PDF
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="results-toolbar" v-if="collectionMode">
+                    <pagination v-if="collectionMode" class="pagination pagination--top"></pagination>
+                </div>
+            </div>
+            <p class="search-facets-browse" v-if="browseBookLink">
+                <a v-bind:href="browseBookLink.href">{{ browseBookLink.before }}<bdi>{{ browseBookLink.label }}</bdi>{{ browseBookLink.after }}</a>
+            </p>
+
+            <!--/* Every pin as a chip, so what is filtering stays visible with every section
+                 closed. Buttons, never links: a link to a combination of filters is a URL
+                 for a crawler to walk (issue #170, section 14.1). */-->
+            <div class="search-active-filters" v-if="activeFilterChips.length > 0 && !mobileViewport">
+                <span class="search-active-filters__label">{{ tr('js.facets.activeLabel', 'Filtered by') }}</span>
+                <span class="search-chip" v-for="chip in activeFilterChips" v-bind:key="chip.kind + ':' + chip.key"
+                      v-bind:class="'search-chip--' + chip.kind">
+                    <svg class="search-chip__icon" aria-hidden="true"><use v-bind:href="'#ico-' + chip.kind"></use></svg>
+                    <span class="search-chip__type">{{ chip.typeLabel }}</span>
+                    <span class="search-chip__name" v-bind:title="chip.title"><bdi>{{ chip.label }}</bdi></span>
+                    <a class="search-chip__page" v-if="chip.href" v-bind:href="chip.href"
+                       v-bind:aria-label="chip.label" v-bind:title="chip.label">
+                        <i class="fa fa-file-text-o" aria-hidden="true"></i>
+                    </a>
+                    <button type="button" class="search-chip__remove"
+                            v-bind:aria-label="tr('js.facets.remove', 'Remove filter: {0}').replace('{0}', chip.label)"
+                            v-on:click="removeChip(chip)">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </span>
+                <button type="button" class="btn btn-link btn-sm search-active-filters__clear"
+                        v-on:click="clearAllFilters">{{ tr('js.facets.clearAll', 'Clear all filters') }}</button>
+            </div>
+
+            <!--/* The filters (issue #170). One panel, its three sections closed until asked for:
+                 tiles side by side on a wide screen with the open one's options spread beneath
+                 them, a stack on a phone. Each section has its own colour: topics keep the
+                 site's navy and gold, books are the covers' crimson leather, narrators teal. */-->
+            <!--/* Phones: one row - a Filter button and the chips in force - and the panel below
+                 becomes a bottom sheet the button opens. The first narration stays in view. */-->
+            <div class="search-filterbar" v-if="mobileViewport && (topicFacetVisible || bookFacetVisible || narratorFacetVisible || verseFacetVisible)">
+                <button type="button" class="search-filterbar__open" ref="filterOpen"
+                        aria-controls="search-filters" aria-haspopup="dialog"
+                        v-bind:aria-expanded="filterSheetOpen ? 'true' : 'false'"
+                        v-on:click="openFilterSheet">
+                    <i class="fa fa-sliders" aria-hidden="true"></i>
+                    <span>{{ tr('js.facets.filterButton', 'Filter') }}</span>
+                    <span class="search-filterbar__count" v-if="pinCount">{{ num(pinCount) }}</span>
+                </button>
+                <div class="search-filterbar__chips" v-if="activeFilterChips.length > 0">
+                    <span class="search-chip search-chip--compact" v-for="chip in activeFilterChips"
+                          v-bind:key="'bar-' + chip.kind + ':' + chip.key"
+                          v-bind:class="'search-chip--' + chip.kind" v-bind:title="chip.typeLabel + ': ' + chip.title">
+                        <svg class="search-chip__icon" aria-hidden="true"><use v-bind:href="'#ico-' + chip.kind"></use></svg>
+                        <span class="search-chip__name"><bdi>{{ chip.label }}</bdi></span>
+                        <button type="button" class="search-chip__remove"
+                                v-bind:aria-label="tr('js.facets.remove', 'Remove filter: {0}').replace('{0}', chip.label)"
+                                v-on:click="removeChip(chip)">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </span>
+                </div>
+                <span class="search-filterbar__hint" v-else>{{ verseFacetVisible ? tr('js.facets.filterHintShortVerse', 'Topic, book, narrator or verse') : tr('js.facets.filterHintShort', 'Topic, book or narrator') }}</span>
+            </div>
+            <div class="search-sheet-backdrop" v-if="mobileViewport && filterSheetOpen"
+                 v-on:click="closeFilterSheet" aria-hidden="true"></div>
+
+            <div class="search-filters" id="search-filters" ref="filterSheet"
+                 v-if="topicFacetVisible || bookFacetVisible || narratorFacetVisible || verseFacetVisible"
+                 v-bind:class="{'search-filters--sheet': mobileViewport, 'is-open': mobileViewport && filterSheetOpen}"
+                 v-bind:style="{'--facet-cols': visibleFacetCount}"
+                 v-bind:role="mobileViewport ? 'dialog' : null"
+                 v-bind:aria-modal="mobileViewport ? 'true' : null"
+                 v-bind:aria-labelledby="mobileViewport ? 'search-filters-title' : null"
+                 v-on:keydown="sheetKeydown">
+                <div class="search-filters__sheet-head" v-if="mobileViewport">
+                    <span class="search-filters__grip" aria-hidden="true"></span>
+                    <h2 class="search-filters__sheet-title" id="search-filters-title">
+                        <i class="fa fa-sliders" aria-hidden="true"></i>
+                        {{ tr('js.facets.filterTitle', 'Filter results') }}
+                    </h2>
+                    <button type="button" class="search-filters__sheet-close" ref="sheetClose"
+                            v-bind:aria-label="tr('js.facets.close', 'Close')" v-on:click="closeFilterSheet">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="search-filters__intro" v-if="!mobileViewport">
+                    <i class="fa fa-sliders search-filters__intro-icon" aria-hidden="true"></i>
+                    <span class="search-filters__intro-title">{{ tr('js.facets.filterTitle', 'Filter results') }}</span>
+                    <span class="search-filters__intro-hint">{{ verseFacetVisible ? tr('js.facets.filterHintVerse', 'Narrow these results by topic, book, narrator or verse') : tr('js.facets.filterHint', 'Narrow these results by topic, book or narrator') }}</span>
+                </div>
+                <div class="search-filters__grid">
+
+            <!--/* Topic */-->
+            <section class="search-facet search-facet--topic" v-if="topicFacetVisible" v-bind:class="{'is-open': facetOpen.topic && !facetSettled.topic, 'is-settled': facetSettled.topic}">
+                <div class="search-facet__head">
+                    <button type="button" class="search-facet__toggle" id="facet-head-topic"
+                            aria-controls="facet-body-topic"
+                            v-bind:aria-expanded="facetOpen.topic && !facetSettled.topic ? 'true' : 'false'"
+                            v-bind:disabled="facetSettled.topic"
+                            v-on:click="toggleFacet('topic')">
+                        <span class="search-facet__icon" aria-hidden="true"><svg><use href="#ico-topic"></use></svg></span>
+                        <span class="search-facet__label">
+                            <span class="search-facet__title-row">
+                                <span class="search-facet__title">{{ tr('js.facets.topic', 'Topic') }}</span>
+                                <span class="search-facet__available" v-if="facetAvailable.topic">{{ facetAvailable.topic }}</span>
+                            </span>
+                            <span class="search-facet__summary" v-bind:class="{'is-set': activeTopicTags.length}"><bdi>{{ facetSummary.topic }}</bdi></span>
+                        </span>
+                        <span class="search-facet__badge" v-if="activeTopicTags.length">{{ num(activeTopicTags.length) }}</span>
+                        <i class="fa fa-angle-down search-facet__chevron" aria-hidden="true" v-if="!facetSettled.topic"></i>
+                    </button>
+                    <!--/* A taste of the section while it is closed: its first few options, live. */-->
+                    <div class="search-facet__preview" v-if="!facetOpen.topic && facetPreview.topic.items.length">
+                        <button type="button" class="search-mini"
+                                v-for="item in facetPreview.topic.items" v-bind:key="'topic-preview-' + item.key"
+                                v-bind:class="{'is-pinned': item.pinned}"
+                                v-bind:aria-pressed="item.pinned ? 'true' : 'false'"
+                                v-bind:disabled="item.disabled"
+                                v-bind:title="item.title"
+                                v-on:click="pickPreview('topic', item.key)">
+                            <i class="fa fa-check search-mini__tick" v-if="item.pinned" aria-hidden="true"></i>
+                            <span class="search-mini__label"><bdi>{{ item.label }}</bdi></span>
+                            <span class="search-mini__count" v-if="item.count !== null">{{ num(item.count) }}</span>
+                        </button>
+                        <button type="button" class="search-facet__preview-more" v-if="facetPreview.topic.more > 0"
+                                v-on:click="toggleFacet('topic')">{{ tr('js.facets.moreCount', '+{0} more').replace('{0}', num(facetPreview.topic.more)) }}</button>
+                    </div>
+                </div>
+                <div class="search-facet__body" id="facet-body-topic" role="group"
+                     aria-labelledby="facet-head-topic" v-show="facetOpen.topic && !facetSettled.topic">
+                    <div class="tag-filter-bar__pills">
+                        <button type="button"
+                                v-for="option in visibleTagFilterOptions"
+                                v-bind:key="'tag-option-' + option.slug"
+                                class="topic-pill tag-filter-bar__pill"
+                                v-bind:class="{'topic-pill--active': activeTopicTags.includes(option.slug)}"
+                                v-bind:aria-pressed="activeTopicTags.includes(option.slug) ? 'true' : 'false'"
+                                v-on:click="applyTagFilter(option.slug)">
+                            <span class="tag-filter-bar__pill-label"><bdi>{{ option.label }}</bdi></span>
+                            <span class="tag-filter-bar__pill-count">{{ num(option.count) }}</span>
+                        </button>
+                    </div>
+                    <button type="button" class="tag-filter-bar__toggle search-facet__more"
+                            v-if="hasCollapsedTagFilters" v-on:click="toggleTagFilterExpansion">
+                        {{ tagFilterExpanded ? tr('js.showFewer', 'Show fewer') : tr('js.showMore', 'Show more') }}
+                    </button>
+                </div>
+            </section>
+
+            <!--/* Book: any one of the pinned books may hold the narration */-->
+            <section class="search-facet search-facet--book" v-if="bookFacetVisible" v-bind:class="{'is-open': facetOpen.book && !facetSettled.book, 'is-settled': facetSettled.book}">
+                <div class="search-facet__head">
+                    <button type="button" class="search-facet__toggle" id="facet-head-book"
+                            aria-controls="facet-body-book"
+                            v-bind:aria-expanded="facetOpen.book && !facetSettled.book ? 'true' : 'false'"
+                            v-bind:disabled="facetSettled.book"
+                            v-on:click="toggleFacet('book')">
+                        <span class="search-facet__icon" aria-hidden="true"><svg><use href="#ico-book"></use></svg></span>
+                        <span class="search-facet__label">
+                            <span class="search-facet__title-row">
+                                <span class="search-facet__title">{{ tr('js.facets.book', 'Book') }}</span>
+                                <span class="search-facet__available" v-if="facetAvailable.book">{{ facetAvailable.book }}</span>
+                            </span>
+                            <span class="search-facet__summary" v-bind:class="{'is-set': activeBooks.length}"><bdi>{{ facetSummary.book }}</bdi></span>
+                        </span>
+                        <span class="search-facet__badge" v-if="activeBooks.length">{{ num(activeBooks.length) }}</span>
+                        <i class="fa fa-angle-down search-facet__chevron" aria-hidden="true" v-if="!facetSettled.book"></i>
+                    </button>
+                    <!--/* A taste of the section while it is closed: its first few options, live. */-->
+                    <div class="search-facet__preview" v-if="!facetOpen.book && facetPreview.book.items.length">
+                        <button type="button" class="search-mini"
+                                v-for="item in facetPreview.book.items" v-bind:key="'book-preview-' + item.key"
+                                v-bind:class="{'is-pinned': item.pinned}"
+                                v-bind:aria-pressed="item.pinned ? 'true' : 'false'"
+                                v-bind:disabled="item.disabled"
+                                v-bind:title="item.title"
+                                v-on:click="pickPreview('book', item.key)">
+                            <i class="fa fa-check search-mini__tick" v-if="item.pinned" aria-hidden="true"></i>
+                            <span class="search-mini__label"><bdi>{{ item.label }}</bdi></span>
+                            <span class="search-mini__count" v-if="item.count !== null">{{ num(item.count) }}</span>
+                        </button>
+                        <button type="button" class="search-facet__preview-more" v-if="facetPreview.book.more > 0"
+                                v-on:click="toggleFacet('book')">{{ tr('js.facets.moreCount', '+{0} more').replace('{0}', num(facetPreview.book.more)) }}</button>
+                    </div>
+                </div>
+                <div class="search-facet__body" id="facet-body-book" role="group"
+                     aria-labelledby="facet-head-book" v-show="facetOpen.book && !facetSettled.book">
+                    <div class="tag-filter-bar__pills">
+                        <button type="button"
+                                v-for="option in visibleBookFilterOptions"
+                                v-bind:key="'book-option-' + option.slug"
+                                class="search-pill search-pill--book tag-filter-bar__pill"
+                                v-bind:class="{'is-pinned': option.pinned}"
+                                v-bind:aria-pressed="option.pinned ? 'true' : 'false'"
+                                v-bind:disabled="bookCapReached && !option.pinned"
+                                v-bind:title="bookCapReached && !option.pinned ? tr('js.facets.booksCap', 'Up to 5 books') : option.title"
+                                v-on:click="toggleBook(option.slug)">
+                            <span class="search-pill__avatar search-pill__avatar--book" aria-hidden="true"><svg><use href="#ico-book"></use></svg></span>
+                            <span class="tag-filter-bar__pill-label"><bdi>{{ option.label }}</bdi></span>
+                            <span class="search-pill__count" v-if="option.count !== null">{{ num(option.count) }}</span>
+                            <i class="fa fa-check search-pill__state" v-if="option.pinned" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <button type="button" class="tag-filter-bar__toggle search-facet__more"
+                            v-if="hasCollapsedBookFilters" v-on:click="toggleBookFilterExpansion">
+                        {{ bookFilterExpanded ? tr('js.showFewer', 'Show fewer') : tr('js.showMore', 'Show more') }}
+                    </button>
+                </div>
+            </section>
+
+            <!--/* Narrator: every pinned man must be in the chain. v-show, not v-if: the
+                 search box is a Tom Select that has to outlive the section being hidden. */-->
+            <section class="search-facet search-facet--narrator" v-show="narratorFacetVisible"
+                     v-bind:class="{'is-open': facetOpen.narrator && !facetSettled.narrator, 'is-settled': facetSettled.narrator}">
+                <div class="search-facet__head">
+                    <button type="button" class="search-facet__toggle" id="facet-head-narrator"
+                            aria-controls="facet-body-narrator"
+                            v-bind:aria-expanded="facetOpen.narrator && !facetSettled.narrator ? 'true' : 'false'"
+                            v-bind:disabled="facetSettled.narrator"
+                            v-on:click="toggleFacet('narrator')">
+                        <span class="search-facet__icon" aria-hidden="true"><svg><use href="#ico-narrator"></use></svg></span>
+                        <span class="search-facet__label">
+                            <span class="search-facet__title-row">
+                                <span class="search-facet__title">{{ tr('js.facets.narrator', 'Narrator') }}</span>
+                                <span class="search-facet__available" v-if="facetAvailable.narrator">{{ facetAvailable.narrator }}</span>
+                            </span>
+                            <span class="search-facet__summary" v-bind:class="{'is-set': activeNarrators.length}"><bdi>{{ facetSummary.narrator }}</bdi></span>
+                        </span>
+                        <span class="search-facet__badge" v-if="activeNarrators.length">{{ num(activeNarrators.length) }}</span>
+                        <i class="fa fa-angle-down search-facet__chevron" aria-hidden="true" v-if="!facetSettled.narrator"></i>
+                    </button>
+                    <!--/* A taste of the section while it is closed: its first few options, live. */-->
+                    <div class="search-facet__preview" v-if="!facetOpen.narrator && facetPreview.narrator.items.length">
+                        <button type="button" class="search-mini"
+                                v-for="item in facetPreview.narrator.items" v-bind:key="'narrator-preview-' + item.key"
+                                v-bind:class="{'is-pinned': item.pinned}"
+                                v-bind:aria-pressed="item.pinned ? 'true' : 'false'"
+                                v-bind:disabled="item.disabled"
+                                v-bind:title="item.title"
+                                v-on:click="pickPreview('narrator', item.key)">
+                            <i class="fa fa-check search-mini__tick" v-if="item.pinned" aria-hidden="true"></i>
+                            <span class="search-mini__label"><bdi>{{ item.label }}</bdi></span>
+                            <span class="search-mini__count" v-if="item.count !== null">{{ num(item.count) }}</span>
+                        </button>
+                        <button type="button" class="search-facet__preview-more" v-if="facetPreview.narrator.more > 0"
+                                v-on:click="toggleFacet('narrator')">{{ tr('js.facets.moreCount', '+{0} more').replace('{0}', num(facetPreview.narrator.more)) }}</button>
+                    </div>
+                </div>
+                <div class="search-facet__body" id="facet-body-narrator" role="group"
+                     aria-labelledby="facet-head-narrator" v-show="facetOpen.narrator && !facetSettled.narrator">
+                    <div class="search-facet__find-row">
+                        <div class="search-facet__find">
+                            <select ref="narratorFind" autocomplete="off"></select>
+                        </div>
+                        <button type="button" class="search-facet__help" id="facet-help-narrator"
+                                aria-label="Help" v-bind:aria-label="tr('js.facets.help', 'Help')"
+                                aria-controls="facet-help-narrator-text"
+                                v-bind:aria-expanded="narratorHelpOpen ? 'true' : 'false'"
+                                v-on:click="narratorHelpOpen = !narratorHelpOpen"
+                                v-on:keydown.esc="narratorHelpOpen = false">
+                            <i class="fa fa-info-circle" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <p class="search-facet__help-text" id="facet-help-narrator-text" role="note"
+                       v-show="narratorHelpOpen">{{ tr('js.facets.narratorHelp', 'Only names linked to a narrator are counted.') }}</p>
+                    <div class="tag-filter-bar__pills">
+                        <button type="button"
+                                v-for="option in visibleNarratorFilterOptions"
+                                v-bind:key="'narrator-option-' + option.id"
+                                class="search-pill search-pill--narrator tag-filter-bar__pill"
+                                v-bind:class="{'is-pinned': option.pinned}"
+                                v-bind:aria-pressed="option.pinned ? 'true' : 'false'"
+                                v-bind:disabled="narratorCapReached && !option.pinned"
+                                v-bind:title="narratorCapReached && !option.pinned ? tr('js.facets.narratorsCap', 'Up to 3 narrators') : option.title"
+                                v-on:click="toggleNarrator(option.id)">
+                            <span class="search-pill__avatar search-pill__avatar--narrator" aria-hidden="true"><svg><use href="#ico-narrator"></use></svg></span>
+                            <span class="tag-filter-bar__pill-label"><bdi>{{ option.label }}</bdi></span>
+                            <span class="search-facet__hint" v-if="option.hint"><bdi>{{ option.hint }}</bdi></span>
+                            <span class="search-pill__count" v-if="option.count !== null">{{ num(option.count) }}</span>
+                            <i class="fa fa-check search-pill__state" v-if="option.pinned" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <button type="button" class="tag-filter-bar__toggle search-facet__more"
+                            v-if="hasCollapsedNarratorFilters" v-on:click="toggleNarratorFilterExpansion">
+                        {{ narratorFilterExpanded ? tr('js.showFewer', 'Show fewer') : tr('js.showMore', 'Show more') }}
+                    </button>
+                </div>
+            </section>
+
+            <!--/* Verse: every pinned verse must be linked to the narration. */-->
+            <section class="search-facet search-facet--verse" v-if="verseFacetVisible" v-bind:class="{'is-open': facetOpen.verse && !facetSettled.verse, 'is-settled': facetSettled.verse}">
+                <div class="search-facet__head">
+                    <button type="button" class="search-facet__toggle" id="facet-head-verse"
+                            aria-controls="facet-body-verse"
+                            v-bind:aria-expanded="facetOpen.verse && !facetSettled.verse ? 'true' : 'false'"
+                            v-bind:disabled="facetSettled.verse"
+                            v-on:click="toggleFacet('verse')">
+                        <span class="search-facet__icon" aria-hidden="true"><svg><use href="#ico-verse"></use></svg></span>
+                        <span class="search-facet__label">
+                            <span class="search-facet__title-row">
+                                <span class="search-facet__title">{{ tr('js.facets.verse', 'Verse') }}</span>
+                                <span class="search-facet__available" v-if="facetAvailable.verse">{{ facetAvailable.verse }}</span>
+                            </span>
+                            <span class="search-facet__summary" v-bind:class="{'is-set': activeVerses.length}"><bdi>{{ facetSummary.verse }}</bdi></span>
+                        </span>
+                        <span class="search-facet__badge" v-if="activeVerses.length">{{ num(activeVerses.length) }}</span>
+                        <i class="fa fa-angle-down search-facet__chevron" aria-hidden="true" v-if="!facetSettled.verse"></i>
+                    </button>
+                    <div class="search-facet__preview" v-if="!facetOpen.verse && facetPreview.verse.items.length">
+                        <button type="button" class="search-mini"
+                                v-for="item in facetPreview.verse.items" v-bind:key="'verse-preview-' + item.key"
+                                v-bind:class="{'is-pinned': item.pinned}"
+                                v-bind:aria-pressed="item.pinned ? 'true' : 'false'"
+                                v-bind:disabled="item.disabled"
+                                v-bind:title="item.title"
+                                v-on:click="pickPreview('verse', item.key)">
+                            <i class="fa fa-check search-mini__tick" v-if="item.pinned" aria-hidden="true"></i>
+                            <span class="search-mini__label"><bdi>{{ item.label }}</bdi></span>
+                            <span class="search-mini__count" v-if="item.count !== null">{{ num(item.count) }}</span>
+                        </button>
+                        <button type="button" class="search-facet__preview-more" v-if="facetPreview.verse.more > 0"
+                                v-on:click="toggleFacet('verse')">{{ tr('js.facets.moreCount', '+{0} more').replace('{0}', num(facetPreview.verse.more)) }}</button>
+                    </div>
+                </div>
+                <div class="search-facet__body" id="facet-body-verse" role="group"
+                     aria-labelledby="facet-head-verse" v-show="facetOpen.verse && !facetSettled.verse">
+                    <p class="search-facet__help-text search-facet__help-text--verse" role="note">{{ tr('js.facets.verseHelp', 'Verses a narration quotes, cites, explains, draws a ruling from or shares a teaching with.') }}</p>
+                    <div class="tag-filter-bar__pills">
+                        <button type="button"
+                                v-for="option in visibleVerseFilterOptions"
+                                v-bind:key="'verse-option-' + option.key"
+                                class="search-pill search-pill--verse tag-filter-bar__pill"
+                                v-bind:class="{'is-pinned': option.pinned}"
+                                v-bind:aria-pressed="option.pinned ? 'true' : 'false'"
+                                v-bind:disabled="verseCapReached && !option.pinned"
+                                v-bind:title="verseCapReached && !option.pinned ? tr('js.facets.versesCap', 'Up to 3 verses') : option.title"
+                                v-on:click="toggleVerse(option.key)">
+                            <span class="search-pill__avatar search-pill__avatar--verse" aria-hidden="true"><svg><use href="#ico-verse"></use></svg></span>
+                            <span class="tag-filter-bar__pill-label"><bdi>{{ option.label }}</bdi></span>
+                            <span class="search-pill__count" v-if="option.count !== null">{{ num(option.count) }}</span>
+                            <i class="fa fa-check search-pill__state" v-if="option.pinned" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <button type="button" class="tag-filter-bar__toggle search-facet__more"
+                            v-if="hasCollapsedVerseFilters" v-on:click="toggleVerseFilterExpansion">
+                        {{ verseFilterExpanded ? tr('js.showFewer', 'Show fewer') : tr('js.showMore', 'Show more') }}
+                    </button>
+                </div>
+            </section>
+                </div>
+                <div class="search-filters__sheet-foot" v-if="mobileViewport">
+                    <button type="button" class="search-filters__sheet-clear" v-if="hasAnyPins"
+                            v-on:click="clearAllFilters">{{ tr('js.facets.clearAll', 'Clear all filters') }}</button>
+                    <button type="button" class="search-filters__sheet-show" v-on:click="closeFilterSheet">{{ sheetShowLabel }}</button>
+                </div>
+            </div>
+        </div>
+
+        <!--/* A combination of pins that matches nothing is an answer, not an error: no dialog,
+             the bar above stays, and one click removes a pin. */-->
+        <div class="search-facet-empty" v-if="showNoneMatch" role="status">
+            <p class="search-facet-empty__text">{{ tr('js.facets.noneMatch', 'No narrations match all of these filters.') }}</p>
+            <div class="search-active-filters search-active-filters--inline">
+                <span class="search-chip" v-for="chip in activeFilterChips" v-bind:key="'none-' + chip.kind + ':' + chip.key"
+                      v-bind:class="'search-chip--' + chip.kind">
+                    <span class="search-chip__type">{{ chip.typeLabel }}</span>
+                    <span class="search-chip__name" v-bind:title="chip.title"><bdi>{{ chip.label }}</bdi></span>
+                    <button type="button" class="search-chip__remove"
+                            v-bind:aria-label="tr('js.facets.remove', 'Remove filter: {0}').replace('{0}', chip.label)"
+                            v-on:click="removeChip(chip)">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </span>
+            </div>
+            <button type="button" class="btn btn-link btn-sm" v-on:click="clearAllFilters">{{ tr('js.facets.clearAll', 'Clear all filters') }}</button>
+        </div>
+        <div class="vstack gap-3 mt-3">
+            <article class="hadith-card hadith-card--loading"
+                     v-if="narrationsLoading"
+                     v-for="placeholder in 3"
+                     v-bind:key="'loading-' + placeholder">
+                <div class="card-body">
+                    <div class="row g-4 hadith-card__layout">
+                        <aside class="skeleton-sidebar hadith-card__meta">
+                            <div class="skeleton-rail">
+                                <div class="skeleton-rail-btn" v-for="n in 3">
+                                    <div class="skeleton-rail-icon"></div>
+                                </div>
+                            </div>
+                            <div class="skeleton-panel">
+                                <div class="skeleton-panel-meta" v-for="n in 4">
+                                    <div class="skeleton-bar skeleton-bar--dot"></div>
+                                    <div class="skeleton-panel-lines">
+                                        <div class="skeleton-bar skeleton-bar--sm"></div>
+                                        <div class="skeleton-bar skeleton-bar--md"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </aside>
+                        <div class="hadith-card__resizer skeleton-resizer"></div>
+                        <section class="hadith-card__main">
+                            <div class="hadith-content">
+                                <div class="skeleton-ornament">
+                                    <span class="skeleton-bar skeleton-bar--ornament"></span>
+                                </div>
+                                <div class="hadith-reading-scroll">
+                                    <div class="row g-4 hadith-reading-row">
+                                        <div class="col-12 col-lg-6">
+                                            <div class="skeleton-chain">
+                                                <div class="skeleton-bar skeleton-bar--chain"></div>
+                                            </div>
+                                            <div class="skeleton-text-block">
+                                                <div class="skeleton-bar skeleton-bar--line skeleton-bar--w95"></div>
+                                                <div class="skeleton-bar skeleton-bar--line skeleton-bar--w100"></div>
+                                                <div class="skeleton-bar skeleton-bar--line skeleton-bar--w100"></div>
+                                                <div class="skeleton-bar skeleton-bar--line skeleton-bar--w85"></div>
+                                                <div class="skeleton-bar skeleton-bar--line skeleton-bar--w70"></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-lg-6">
+                                            <div class="skeleton-text-block skeleton-text-block--arabic">
+                                                <div class="skeleton-bar skeleton-bar--line-ar skeleton-bar--w85"></div>
+                                                <div class="skeleton-bar skeleton-bar--line-ar skeleton-bar--w90"></div>
+                                                <div class="skeleton-bar skeleton-bar--line-ar skeleton-bar--w100"></div>
+                                                <div class="skeleton-bar skeleton-bar--line-ar skeleton-bar--w75"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="skeleton-tags">
+                                    <div class="skeleton-bar skeleton-bar--tag" v-for="t in 3"></div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </article>
+            <div class="hadith-entry"
+                 v-for="(narration, index) in narrations"
+                 v-bind:data-result-ordinal="resultOrdinal(narration, index)"
+                 v-bind:key="(narration._id || narration.id || index)">
+                <article class="hadith-card"
+                         v-bind:class="'hadith-card--' + activeNarrationSidecarTab(narration)"
+                         v-bind:style="sidecarStyleVars"
+                         v-bind:id="narrationDomId(narration)"
+                         v-bind:data-hadith-id="narration._id || narration.id">
+                    <div class="hadith-card__result-num">{{ collectionMode ? tr('js.hadith', 'Hadith') : tr('js.result', 'Result') }} {{ num(resultOrdinal(narration, index)) }}/{{ num(totalHits) }}</div>
+                    <span class="ai-chip ai-chip--corner" v-if="narration.ai_generated === true && !arabicSite" th:text="#{card.ai}">AI Translation</span>
+                    <button type="button" class="ai-chip ai-chip--corner edit-chip"
+                            v-if="narration.publisher_edits && narration.publisher_edits.length && narration.ai_generated !== true && !arabicSite"
+                            v-bind:data-edits="JSON.stringify(narration.publisher_edits)"
+                            th:aria-label="#{js.publisherEdits.open}" aria-expanded="false" th:text="#{card.edited}">Edited</button>
+                    <div class="card-body">
+                        <div class="row g-4 hadith-card__layout">
+                            <aside class="hadith-sidecar hadith-card__meta">
+                                <div class="hadith-sidecar__rail" role="tablist" aria-label="Hadith context panels" th:aria-label="#{sidecar.aria}">
+                                    <button type="button"
+                                            class="hadith-sidecar__rail-btn"
+                                            v-bind:class="{'is-active': isNarrationSidecarTabActive(narration, 'metadata')}"
+                                            v-bind:aria-selected="isNarrationSidecarTabActive(narration, 'metadata') ? 'true' : 'false'"
+                                            aria-label="Open hadith metadata panel" th:aria-label="#{sidecar.openMetadata}"
+                                            title="Metadata" th:title="#{sidecar.metadata}"
+                                            v-on:click="setNarrationSidecarTab(narration, 'metadata')">
+                                        <span class="hadith-sidecar__rail-indicator" aria-hidden="true"></span>
+                                        <span class="hadith-sidecar__rail-label" th:text="#{sidecar.details}">DETAILS</span>
+                                        <span class="hadith-sidecar__rail-icon"><i class="fa fa-info-circle" aria-hidden="true"></i></span>
+                                    </button>
+                                    <!--/* The chain as a chain. The server-rendered card has
+                                         carried this panel since the rijāl tab was built;
+                                         the search results are drawn here in the browser
+                                         instead, from the same chain_people the API already
+                                         sends, so a reader searching for a man met his
+                                         narrations with no way into their isnāds. */-->
+                                    <button type="button"
+                                            class="hadith-sidecar__rail-btn"
+                                            data-hub-panel="rijal"
+                                            v-bind:data-rijal-for="narration._id"
+                                            v-if="chainOf(narration).length"
+                                            v-bind:class="{'is-active': isNarrationSidecarTabActive(narration, 'rijal')}"
+                                            v-bind:aria-selected="isNarrationSidecarTabActive(narration, 'rijal') ? 'true' : 'false'"
+                                            v-bind:title="t('rijal.title', 'The men of the chain')"
+                                            v-on:click="setNarrationSidecarTab(narration, 'rijal')">
+                                        <span class="hadith-sidecar__rail-indicator" aria-hidden="true"></span>
+                                        <span class="hadith-sidecar__rail-label" th:text="#{sidecar.rijal}">RIJĀL</span>
+                                        <span class="hadith-sidecar__rail-icon"><i class="fa fa-link" aria-hidden="true"></i></span>
+                                        <span class="hadith-sidecar__rail-badge"
+                                              v-bind:class="{'is-zero': namedInChain(narration) === 0}">
+                                            {{ namedInChain(narration) }}
+                                        </span>
+                                    </button>
+                                    <button type="button"
+                                            class="hadith-sidecar__rail-btn"
+                                            v-if="isNarrationSidecarTabShown(narration, 'similar')"
+                                            v-bind:class="{'is-active': isNarrationSidecarTabActive(narration, 'similar')}"
+                                            v-bind:aria-selected="isNarrationSidecarTabActive(narration, 'similar') ? 'true' : 'false'"
+                                            aria-label="Open similar hadith panel" th:aria-label="#{sidecar.openSimilar}"
+                                            title="Similar Hadith" th:title="#{sidecar.similarHadith}"
+                                            v-bind:disabled="isNarrationSidecarTabDisabled(narration, 'similar')"
+                                            v-on:click="setNarrationSidecarTab(narration, 'similar')">
+                                        <span class="hadith-sidecar__rail-indicator" aria-hidden="true"></span>
+                                        <span class="hadith-sidecar__rail-label" th:text="#{sidecar.related}">RELATED</span>
+                                        <span class="hadith-sidecar__rail-icon"><i class="fa fa-clone" aria-hidden="true"></i></span>
+                                        <span class="hadith-sidecar__rail-badge"
+                                              v-bind:class="{'is-zero': resolvedNarrationRailCount(narration, 'similar') === 0, 'is-loading': narration.similarCountLoading || narration.similarCount === null}">
+                                            {{ narrationRailCountLabel(narration, 'similar') }}
+                                        </span>
+                                    </button>
+                                    <!--/* Both languages: each site shows only tafsir in its own language. */-->
+                                    <button type="button"
+                                            class="hadith-sidecar__rail-btn"
+                                            v-if="isNarrationSidecarTabShown(narration, 'quran')"
+                                            v-bind:class="{'is-active': isNarrationSidecarTabActive(narration, 'quran')}"
+                                            v-bind:aria-selected="isNarrationSidecarTabActive(narration, 'quran') ? 'true' : 'false'"
+                                            aria-label="Open Quranic insights panel" th:aria-label="#{sidecar.openQuranic}"
+                                            title="Quranic Insights" th:title="#{card.quranicInsights}"
+                                            v-bind:disabled="isNarrationSidecarTabDisabled(narration, 'quran')"
+                                            v-on:click="setNarrationSidecarTab(narration, 'quran')">
+                                        <span class="hadith-sidecar__rail-indicator" aria-hidden="true"></span>
+                                        <span class="hadith-sidecar__rail-label" th:text="#{sidecar.tafsir}">TAFSIR</span>
+                                        <span class="hadith-sidecar__rail-icon"><i class="fa fa-book" aria-hidden="true"></i></span>
+                                        <span class="hadith-sidecar__rail-badge"
+                                              v-bind:class="{'is-zero': resolvedNarrationRailCount(narration, 'quran') === 0, 'is-loading': narration.quranicInsightsCountLoading || narration.quranicInsightsCount === null}">
+                                            {{ narrationRailCountLabel(narration, 'quran') }}
+                                        </span>
+                                    </button>
+                                </div>
+                                <div class="hadith-sidecar__panel" v-bind:class="'is-' + activeNarrationSidecarTab(narration)">
+                                    <div class="hadith-sidecar__panel-body"
+                                         v-if="activeNarrationSidecarTab(narration) === 'metadata'">
+                                        <hadith-details v-bind:narration="narration"
+                                                        v-bind:hadith-number="narration.number"></hadith-details>
+                                    </div>
+                                    <!--/* The same markup the server renders, so rijal-chain.js
+                                         fills it here exactly as it does there: it reads the
+                                         ids off the panel and asks for the briefs once. */-->
+                                    <div class="hadith-sidecar__panel-body rijal"
+                                         v-if="activeNarrationSidecarTab(narration) === 'rijal'"
+                                         v-bind:data-rijal-for="narration._id"
+                                         v-bind:data-rijal-ids="chainIdsOf(narration)">
+                                        <p class="rijal__summary">
+                                            <strong>{{ narratorCount(chainOf(narration).length, 'rijal.summary.links') }}</strong>
+                                            <span class="rijal__dot" aria-hidden="true">·</span>
+                                            <span>{{ narratorCount(identifiedInChain(narration), 'rijal.summary.identified') }}</span>
+                                            <template v-if="imamsInChain(narration) > 0">
+                                                <span class="rijal__dot" aria-hidden="true">&middot;</span>
+                                                <span>{{ narratorCount(imamsInChain(narration), 'rijal.summary.imams') }}</span>
+                                            </template>
+                                            <template v-if="notFoundInChain(narration) > 0">
+                                                <span class="rijal__dot" aria-hidden="true">&middot;</span>
+                                                <span>{{ narratorCount(notFoundInChain(narration), 'rijal.summary.notFound') }}</span>
+                                            </template>
+                                            <template v-if="severalInChain(narration) > 0">
+                                                <span class="rijal__dot" aria-hidden="true">&middot;</span>
+                                                <span>{{ narratorCount(severalInChain(narration), 'rijal.summary.several') }}</span>
+                                            </template>
+                                            <template v-if="namedGroupsInChain(narration) > 0">
+                                                <span class="rijal__dot" aria-hidden="true">&middot;</span>
+                                                <span>{{ narratorCount(namedGroupsInChain(narration), 'rijal.summary.namedGroups') }}</span>
+                                            </template>
+                                            <template v-if="groupsInChain(narration) > 0">
+                                                <span class="rijal__dot" aria-hidden="true">&middot;</span>
+                                                <span>{{ narratorCount(groupsInChain(narration), 'rijal.summary.groups') }}</span>
+                                            </template>
+                                            <span class="rijal__ends" data-rijal-ends hidden>
+                                                <span class="rijal__dot" aria-hidden="true">·</span>
+                                                <span data-rijal-ends-text></span>
+                                            </span>
+                                        </p>
+                                        <p class="rijal__status" data-rijal-status role="status" hidden></p>
+                                        <ol class="rijal__chain">
+                                            <li v-for="(link, at) in chainOf(narration)"
+                                                class="rijal-link"
+                                                v-bind:class="'rijal-link--' + link.kind + (link.open ? ' is-open' : '')"
+                                                v-bind:data-rijal-id="link.person"
+                                                v-bind:style="'--i:' + at">
+                                                <span class="rijal-link__mark" aria-hidden="true"></span>
+                                                <div class="rijal-link__card">
+                                                    <a v-if="link.href" class="rijal-link__words arabic-text"
+                                                       v-bind:class="{'chain-name': link.kind !== 'backref'}"
+                                                       dir="rtl" lang="ar" v-bind:href="link.href">{{ link.words }}</a>
+                                                    <span v-else class="rijal-link__words arabic-text"
+                                                          dir="rtl" lang="ar">{{ link.words }}</span>
+                                                    <p class="rijal-link__who" data-rijal-who hidden></p>
+                                                    <p class="rijal-link__life" data-rijal-life hidden></p>
+                                                    <!--/* Men the resolver found and would not
+                                                         choose between. Each is a link to his
+                                                         own page, so the reader can settle it.
+                                                         The server twin is in hadith-card.html. */-->
+                                                    <p class="rijal-link__candidates" v-if="link.kind === 'several'">
+                                                        <span class="rijal-link__candidates-lede">{{ t('rijal.several.lede', '').replace('{0}', localeDigits(link.candidates.length)) }}</span>
+                                                        <a class="rijal-link__candidate arabic-text" dir="rtl" lang="ar"
+                                                           v-for="c in link.candidates" v-bind:key="c.person"
+                                                           v-bind:href="c.href"><span>{{ c.name }}</span><span
+                                                              class="rijal-link__candidate-title" v-if="c.title">{{ c.title }}</span></a>
+                                                    </p>
+                                                    <p class="rijal-link__note" v-if="link.kind === 'collective' || link.either">{{ t(link.either ? 'rijal.group.either' : 'rijal.collective', '') }}</p>
+                                                    <p class="rijal-link__candidates" v-if="link.members && link.members.length">
+                                                        <span class="rijal-link__candidates-lede">{{ t('rijal.group.lede', '') }}</span>
+                                                        <template v-for="m in link.members"><a class="rijal-link__candidate"
+                                                           v-if="m.href" v-bind:href="m.href">{{ m.name }}</a><span
+                                                           class="rijal-link__member" v-else>{{ m.name }}</span></template>
+                                                    </p>
+                                                    <p class="rijal-link__note" v-if="link.kind === 'backref'">
+                                                        <span v-if="link.quotedFrom">{{ t('rijal.backref.quoted', '') }}
+                                                            <bdi lang="ar">{{ link.quotedFrom }}</bdi></span>
+                                                        <a v-else-if="link.href" v-bind:href="link.href">{{ t('rijal.backref', '').replace('{0}', link.number) }}</a>
+                                                        <span v-else>{{ t('rijal.backref.unknown', '') }}</span>
+                                                    </p>
+                                                </div>
+                                            </li>
+                                        </ol>
+                                        <!--/* The Imam the report rests on, where the isnād
+                                             did not name him and the narration does. The
+                                             server works him out: the roster of the
+                                             fourteen lives in one place. */-->
+                                        <p class="rijal__in-body" v-if="narration.chainEndsInBody">
+                                            <span class="rijal__in-body-lede">{{ t('rijal.inBody.lede', 'Reported from') }}</span>
+                                            <a class="rijal__in-body-name"
+                                               v-bind:href="narration.chainEndsInBody.href">{{ imamWords(narration.chainEndsInBody) }}</a>
+                                            <span class="rijal__in-body-note">{{ t('rijal.inBody.note', '') }}</span>
+                                        </p>
+                                    </div>
+                                    <div class="hadith-sidecar__panel-body hadith-sidecar__panel-body--split"
+                                         v-else-if="activeNarrationSidecarTab(narration) === 'similar'">
+                                        <div class="similar-loading-state py-2"
+                                             v-if="narration.similarItemsLoading"
+                                             role="status"
+                                             aria-live="polite"
+                                             aria-label="Loading similar hadith">
+                                            <div class="similar-tab-body similar-tab-body--loading mt-2">
+                                                <div class="hadith-loading-label" th:text="#{common.fetching}">Fetching...</div>
+                                                <div class="hadith-loading-skeleton" style="margin-top: 12px;">
+                                                    <div class="hadith-skeleton-bar hadith-skeleton-bar--short"></div>
+                                                    <div class="hadith-skeleton-bar hadith-skeleton-bar--long"></div>
+                                                    <div class="hadith-skeleton-bar hadith-skeleton-bar--medium"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="alert alert-warning py-2 my-2"
+                                             role="alert"
+                                             v-else-if="narration.similarError">
+                                            {{narration.similarError}}
+                                        </div>
+                                        <div class="text-muted py-2"
+                                             v-else-if="narration.similarItems.length === 0"
+                                             th:text="#{sidecar.noSimilar}">
+                                            No similar hadith were found for this narration.
+                                        </div>
+                                        <div v-else-if="activeSimilar(narration)">
+                                            <!--/* A list, not an accordion. Clicking a row loads
+                                                 that narration into the pane below, which is
+                                                 where it was already shown; the disclosure only
+                                                 ever held the match reason.
+
+                                                 A row is a control, not a link, here and in
+                                                 hub-pages.js both. Making it a link there sent
+                                                 the reader to the related narration's own page
+                                                 instead of opening it under the one they were
+                                                 reading, which is the one thing this panel
+                                                 exists not to do. */-->
+                                            <div class="hadith-sidecar__list"
+                                                 aria-label="Similar hadith list" th:aria-label="#{sidecar.related}">
+                                                <button type="button"
+                                                        class="hadith-sidecar__list-item hadith-sidecar__list-item--similar"
+                                                        v-for="(similar, sidx) in narration.similarItems.slice(0, narration.similarShowAll ? narration.similarItems.length : 10)"
+                                                        v-bind:key="'similar-' + sidx"
+                                                        v-bind:class="{'is-active': sidx === narration.similarActiveIndex}"
+                                                        v-on:click="selectSimilarTab(narration, sidx)">
+                                                    <span class="hadith-sidecar__list-line">
+                                                        <span class="hadith-sidecar__list-eyebrow">{{ localeField(similar, 'book') }}</span>
+                                                        <span class="hadith-sidecar__list-separator" aria-hidden="true">•</span>
+                                                        <span class="hadith-sidecar__list-text">{{ similarNumberLabel(similar) }}</span>
+                                                        <template v-if="similar.matchType">
+                                                            <span class="hadith-sidecar__list-separator" aria-hidden="true">•</span>
+                                                            <span class="hadith-sidecar__list-meta match-type-badge"
+                                                                  v-bind:class="'match-type--' + similar.matchType">
+                                                                {{ matchTypeLabel(similar.matchType) }}
+                                                            </span>
+                                                        </template>
+                                                    </span>
+                                                    <span class="hadith-sidecar__list-sub"
+                                                          v-if="localeField(similar, 'chapter')">{{ localeField(similar, 'chapter') }}</span>
+                                                    <!--/* The reason the pair was judged similar was written in
+                                                         English by the model that judged it, and has no Arabic. */-->
+                                                    <span class="hadith-sidecar__list-sub"
+                                                          th:if="${!isArabic}"
+                                                          v-if="similar.matchReason">{{ similar.matchReason }}</span>
+                                                </button>
+                                                <button type="button" class="hadith-sidecar__show-more"
+                                                        v-if="narration.similarItems.length > 10 && !narration.similarShowAll"
+                                                        v-on:click="$set(narration, 'similarShowAll', true)">
+                                                    {{ tr('js.showAllCount', 'Show all {0}').replace('{0}', num(narration.similarItems.length)) }}
+                                                    <i class="fa fa-chevron-down" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="hadith-sidecar__panel-body hadith-sidecar__panel-body--split"
+                                         v-else-if="activeNarrationSidecarTab(narration) === 'quran'">
+                                        <div class="similar-loading-state py-2"
+                                             v-if="narration.quranicInsightsItemsLoading"
+                                             role="status"
+                                             aria-live="polite"
+                                             aria-label="Loading Quranic insights">
+                                            <div class="similar-tab-body similar-tab-body--loading mt-2">
+                                                <div class="hadith-loading-label" th:text="#{common.fetching}">Fetching...</div>
+                                                <div class="hadith-loading-skeleton" style="margin-top: 12px;">
+                                                    <div class="hadith-skeleton-bar hadith-skeleton-bar--short"></div>
+                                                    <div class="hadith-skeleton-bar hadith-skeleton-bar--long"></div>
+                                                    <div class="hadith-skeleton-bar hadith-skeleton-bar--medium"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="alert alert-warning py-2 my-2"
+                                             role="alert"
+                                             v-else-if="narration.quranicInsightsError">
+                                            {{narration.quranicInsightsError}}
+                                        </div>
+                                        <div class="text-muted py-2"
+                                             v-else-if="narration.quranicInsightsItems.length === 0">
+                                            No Quranic insights were found for this narration.
+                                        </div>
+                                        <div v-else-if="activeQuranicInsight(narration)">
+                                            <div class="hadith-sidecar__list hadith-sidecar__accordion"
+                                                 role="listbox"
+                                                 aria-label="Quranic insights list">
+                                                <div class="hadith-sidecar__accordion-item"
+                                                     v-for="(item, qidx) in narration.quranicInsightsItems.slice(0, narration.quranShowAll ? narration.quranicInsightsItems.length : 10)"
+                                                     v-bind:key="'quran-' + (item.verse_key || qidx)"
+                                                     v-bind:class="{'is-active': qidx === narration.quranicInsightsActiveIndex}">
+                                                    <button type="button"
+                                                            class="hadith-sidecar__list-item hadith-sidecar__accordion-toggle hadith-sidecar__list-item--quran"
+                                                            v-bind:class="{'is-active': qidx === narration.quranicInsightsActiveIndex}"
+                                                            v-bind:aria-expanded="qidx === narration.quranicInsightsActiveIndex ? 'true' : 'false'"
+                                                            v-on:click="selectQuranicInsightTab(narration, qidx)">
+                                                        <span class="hadith-sidecar__list-line quran-row-line">
+                                                            <span class="hadith-sidecar__list-text">{{ quranSurahName(item) || 'Quranic verse' }}</span>
+                                                            <span class="hadith-sidecar__list-separator" aria-hidden="true">•</span>
+                                                            <span class="quran-row-ref">{{ localeField(item, 'verse_key') }}</span>
+                                                        </span>
+                                                        <span class="quran-row-kind" v-if="quranKindLabel(item)" v-bind:class="'quran-row-kind--' + item.kind">{{ quranKindLabel(item) }}</span>
+                                                    </button>
+                                                </div>
+                                                <button type="button" class="hadith-sidecar__show-more"
+                                                        v-if="narration.quranicInsightsItems.length > 10 && !narration.quranShowAll"
+                                                        v-on:click="$set(narration, 'quranShowAll', true)">
+                                                    {{ tr('js.showAllVerses', 'Show all {0} verses').replace('{0}', num(narration.quranicInsightsItems.length)) }} <i class="fa fa-chevron-down" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </aside>
+                            <div class="hadith-card__resizer"
+                                 role="separator"
+                                 aria-orientation="vertical"
+                                 aria-label="Resize hadith context panel" th:aria-label="#{sidecar.resize}"
+                                 v-on:pointerdown.prevent="startSidecarResize"
+                                 v-on:dblclick.prevent="resetSidecarWidth"></div>
+                            <section class="hadith-card__main">
+                                <div class="hadith-content" v-bind:class="'sidecar-active--' + (narration.sidecarActiveTab || 'metadata')">
+                                    <div class="hadith-card__ornament" aria-hidden="true">
+                                        <span class="hadith-card__ornament-line"></span>
+                                        <span class="hadith-card__ornament-mark">۞</span>
+                                        <span class="hadith-card__ornament-line"></span>
+                                    </div>
+                                    <div class="hadith-reading-scroll"
+                                         v-bind:class="{'hadith-reading-scroll--clamped': isNarrationCollapsible(narration) && !isNarrationExpanded(narration)}">
+                                        <div class="row g-4 hadith-reading-row">
+                                            <div class="col-12 col-lg-6" v-if="!arabicSite">
+                                                <div class="hadith-text-block hadith-text-block--primary">
+                                                    <div class="hadith-chain" v-if="narration.englishChain" v-html="narration.englishChain"></div>
+                                                    <div class="hadith-english" v-html="narration.englishContent || narration.english"></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-12" v-bind:class="arabicSite ? '' : 'col-lg-6'">
+                                                <div class="hadith-text-block hadith-text-block--primary hadith-text-block--arabic">
+                                                    <div class="hadith-chain hadith-chain--arabic arabic-text"
+                                                         v-if="narration.arabicChain"
+                                                         v-html="narration.arabicChain"></div>
+                                                    <div class="hadith-arabic arabic-text" v-html="renderNarrationArabicHtml(narration)"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!--/* Under the text, centred. The control answers a clamp, and the
+                                         clamp is at the bottom edge - putting it above meant reading
+                                         down to the cut and then travelling back up to act on it.
+                                         Centred rather than aligned to either side because the block is
+                                         two columns with mirrored reading directions: left belongs to
+                                         the English, right to the Arabic, and this governs both. */-->
+                                    <div class="hadith-reading-foot" v-if="isNarrationCollapsible(narration)">
+                                        <button type="button"
+                                                class="text-toggle"
+                                                v-bind:aria-expanded="isNarrationExpanded(narration) ? 'true' : 'false'"
+                                                v-on:click="toggleNarrationExpand(narration)">
+                                            <span>{{ isNarrationExpanded(narration) ? tr('js.showLess', 'Show less') : tr('js.showMore', 'Show more') }}</span>
+                                            <i class="fa"
+                                               v-bind:class="isNarrationExpanded(narration) ? 'fa-chevron-up' : 'fa-chevron-down'"
+                                               aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+
+                                    <!--/* The reader's own note, filled by my-notes.js and shown once its
+                                         button in the row below is pressed. Always drawn, with a key, so that Vue neither
+                                         recycles nor discards what is being typed. */-->
+                                    <div class="my-note" key="my-note" v-bind:data-my-note="narration._id || narration.id"></div>
+                                    <!--/* Notes gloss the narration itself, so they sit with the text,
+                                         above the similar/tafsir panels which are separate corpora. */-->
+                                    <div class="hadith-notes mt-3" v-if="notesFor(narration)">
+                                        <div class="hadith-notes__head">
+                                            <span class="hadith-notes__label" th:text="#{sidecar.notes}">Footnotes</span>
+                                        </div>
+                                        <div class="hadith-notes__body"
+                                             v-bind:id="narrationDomId(narration) + '-notes'"
+                                             v-bind:class="{'hadith-notes__body--clamped': isNotesCollapsible(narration) && !isNotesExpanded(narration)}"
+                                             v-html="notesFor(narration)"></div>
+                                        <button type="button"
+                                                class="text-toggle text-toggle--start"
+                                                v-if="isNotesCollapsible(narration)"
+                                                v-bind:aria-expanded="isNotesExpanded(narration) ? 'true' : 'false'"
+                                                v-bind:aria-controls="narrationDomId(narration) + '-notes'"
+                                                v-on:click="toggleNotesExpand(narration)">
+                                            <span>{{ isNotesExpanded(narration) ? tr('js.showLess', 'Show less') : tr('js.showMore', 'Show more') }}</span>
+                                            <i class="fa"
+                                               v-bind:class="isNotesExpanded(narration) ? 'fa-chevron-up' : 'fa-chevron-down'"
+                                               aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                    <div class="hadith-inline-context hadith-inline-context--similar"
+                                         v-if="activeNarrationSidecarTab(narration) === 'similar' && activeSimilar(narration)">
+                                        <div class="hadith-inline-context__meta-band hadith-inline-context__meta-band--compact">
+                                            <div class="hadith-inline-context__title-block">
+                                                <div class="hadith-inline-context__eyebrow" th:text="#{sidecar.similarHadith}">Similar Hadith</div>
+                                                <button type="button"
+                                                        class="hadith-inline-context__title-link"
+                                                        v-on:click.prevent="jumpToSimilarHadith(activeSimilar(narration), 'book')">
+                                                    {{ similarMainTitle(activeSimilar(narration)) }}
+                                                </button>
+                                                <div class="hadith-inline-context__meta-line"
+                                                     v-if="similarContextSegments(activeSimilar(narration)).length > 0">
+                                                    <template v-for="(segment, segmentIdx) in similarContextSegments(activeSimilar(narration))">
+                                                        <span class="hadith-inline-context__meta-separator"
+                                                              v-if="segmentIdx > 0"
+                                                              v-bind:key="'similar-separator-' + segmentIdx"
+                                                              aria-hidden="true">•</span>
+                                                        <button type="button"
+                                                                v-if="segment.clickable"
+                                                                class="hadith-inline-context__meta-inline-link"
+                                                                v-bind:key="'similar-segment-link-' + segmentIdx"
+                                                                v-on:click.prevent="jumpToSimilarHadith(activeSimilar(narration), segment.level)">
+                                                            {{ segment.text }}
+                                                        </button>
+                                                        <span v-else
+                                                              class="hadith-inline-context__meta-inline-text"
+                                                              v-bind:key="'similar-segment-text-' + segmentIdx">
+                                                            {{ segment.text }}
+                                                        </span>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="hadith-inline-context__scroll">
+                                            <div class="row g-4 hadith-inline-context__row">
+                                                <!--/* The Arabic site does not show the translation
+                                                     here either: the same rule the narration card
+                                                     follows, for the same reason. */-->
+                                                <div class="col-12 col-lg-6" th:unless="${isArabic}">
+                                                    <div class="hadith-inline-context__panel hadith-inline-context__panel--similar">
+                                                        <div class="hadith-inline-context__body">
+                                                            <div class="hadith-chain"
+                                                                 v-if="activeSimilar(narration).englishChain"
+                                                                 v-html="activeSimilar(narration).englishChain"></div>
+                                                            <div class="similar-full-english"
+                                                                 v-if="activeSimilar(narration).englishContent || activeSimilar(narration).english"
+                                                                 v-html="activeSimilar(narration).englishContent || activeSimilar(narration).english"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div th:class="${isArabic} ? 'col-12' : 'col-12 col-lg-6'" class="col-12 col-lg-6">
+                                                    <div class="hadith-inline-context__panel hadith-inline-context__panel--similar">
+                                                        <div class="hadith-inline-context__body hadith-inline-context__body--arabic">
+                                                            <div class="hadith-chain hadith-chain--arabic arabic-text"
+                                                                 v-if="activeSimilar(narration).arabicChain"
+                                                                 v-html="activeSimilar(narration).arabicChain"></div>
+                                                            <div class="similar-full-arabic arabic-text"
+                                                                 v-if="activeSimilar(narration).arabicContent || activeSimilar(narration).arabic"
+                                                                 v-html="renderSimilarArabicHtml(narration)"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="hadith-inline-context hadith-inline-context--quran"
+                                         v-else-if="activeNarrationSidecarTab(narration) === 'quran' && activeQuranicInsight(narration)">
+                                        <div class="quran-insight">
+                                            <div class="quran-insight__head">
+                                                <div class="quran-insight__title">
+                                                    <span class="quran-insight__eyebrow" th:text="#{sidecar.quranicInsight}">Quranic Insight</span>
+                                                    <span class="quran-insight__ref">{{ quranSurahName(activeQuranicInsight(narration)) }} &middot; {{ localeField(activeQuranicInsight(narration), 'verse_key') }}</span>
+                                                </div>
+                                                <span v-if="tafsirLabels(activeQuranicInsight(narration))" v-html="tafsirLabels(activeQuranicInsight(narration))"></span>
+                                                <span class="quran-insight__kind" v-else-if="quranKindLabel(activeQuranicInsight(narration))"
+                                                      v-bind:class="'quran-insight__kind--' + activeQuranicInsight(narration).kind">{{ quranKindLabel(activeQuranicInsight(narration)) }}</span>
+                                            </div>
+                                            <figure class="quran-insight__verse">
+                                                <p class="quran-insight__arabic" dir="rtl" lang="ar" v-if="activeQuranicInsight(narration).text_arabic"><span class="quran-insight__bracket" aria-hidden="true">&#xFD3F;</span>{{ activeQuranicInsight(narration).text_arabic }}<span class="quran-insight__bracket" aria-hidden="true">&#xFD3E;</span><span class="quran-insight__ayah-no" aria-hidden="true">{{ arabicDigits(activeQuranicInsight(narration).ayah_number) }}</span></p>
+                                                <figcaption class="quran-insight__english" th:unless="${isArabic}" v-if="activeQuranicInsight(narration).text_english">{{ activeQuranicInsight(narration).text_english }}</figcaption>
+                                                <a class="quran-insight__source" target="_blank" rel="noopener"
+                                                   v-if="activeQuranicInsight(narration).surah_number && activeQuranicInsight(narration).ayah_number"
+                                                   v-bind:href="'https://al-islam.org/quran/surah/' + activeQuranicInsight(narration).surah_number + '/' + alIslamSurahSlug(activeQuranicInsight(narration)) + '/ayat/' + activeQuranicInsight(narration).ayah_number"><span th:text="#{sidecar.viewOnAlIslam}">View on Al-Islam.org</span> <i class="fa fa-external-link-alt fa-xs" aria-hidden="true"></i></a>
+                                            </figure>
+                                            <div v-if="narration.tafsirExplanationHtml" v-html="narration.tafsirExplanationHtml"></div>
+                                            <!--/* The summary says how the hadith and the verse are linked. Without one, the reason does. */-->
+                                            <p class="quran-insight__why" v-else-if="quranReason(activeQuranicInsight(narration))"><span class="similar-reason-label" th:text="#{sidecar.whyMatched}">Why this matched:</span> {{ quranReason(activeQuranicInsight(narration)) }}</p>
+                                            <div class="quran-insight__tafsir" v-if="activeQuranicInsight(narration).tafsir_snippets.length > 0">
+                                                <div class="quran-insight__label" th:text="#{quran.fromTafsir}">From the tafsir</div>
+                                                <div class="quran-insight__tabs" role="tablist" v-if="activeQuranicInsight(narration).tafsir_snippets.length > 1">
+                                                    <button type="button" role="tab" class="quran-insight__tab"
+                                                            v-for="(label, tidx) in quranTabLabels(activeQuranicInsight(narration))"
+                                                            v-bind:key="'qtab-' + tidx"
+                                                            v-bind:class="{'is-active': quranTab(narration) === tidx}"
+                                                            v-bind:aria-selected="quranTab(narration) === tidx ? 'true' : 'false'"
+                                                            v-on:click="setQuranTab(narration, tidx)">{{ label }}</button>
+                                                </div>
+                                                <template v-for="(snippet, sidx) in activeQuranicInsight(narration).tafsir_snippets">
+                                                <div class="quran-insight__passage" role="tabpanel"
+                                                     v-if="sidx === quranTab(narration)"
+                                                     v-bind:key="'qpane-' + sidx"
+                                                     v-bind:dir="snippet.language === 'ar' ? 'rtl' : null"
+                                                     v-bind:lang="snippet.language === 'ar' ? 'ar' : null">
+                                                    <div class="quran-insight__passage-meta">
+                                                        <span class="quran-insight__passage-source">{{ snippet.tafsir_name || snippet.tafsir_slug }}</span>
+                                                        <span class="quran-insight__passage-section" v-if="snippet.section_title">{{ snippet.section_title }}</span>
+                                                    </div>
+                                                    <div class="quranic-snippet__text" v-if="isSnippetExpanded(narration, sidx)" v-html="snippetFullHtml(snippet, narration)"></div>
+                                                    <div class="quranic-snippet__text" v-else-if="snippet.preview">{{ snippet.preview }}</div>
+                                                    <div class="quranic-snippet__text" v-else v-html="snippetPreview(snippet.commentary_text, narration)"></div>
+                                                    <div class="quran-insight__passage-actions">
+                                                        <button type="button" class="quran-insight__more-btn"
+                                                                v-if="snippetHasMore(snippet, narration)"
+                                                                v-bind:aria-expanded="isSnippetExpanded(narration, sidx) ? 'true' : 'false'"
+                                                                v-on:click="toggleSnippetExpand(narration, sidx)">{{ isSnippetExpanded(narration, sidx) ? tr('js.showLess', 'Show less') : tr('js.showMore', 'Show more') }}</button>
+                                                        <a class="quran-insight__passage-link" v-if="snippet.source_url" v-bind:href="snippet.source_url" target="_blank" rel="noopener"><span th:text="#{quran.readFull}">Read the full commentary</span> <i class="fa fa-external-link-alt fa-xs" aria-hidden="true"></i></a>
+                                                    </div>
+                                                </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="hadith-card__footer">
+                                        <div class="topic-tag-pills hadith-card__tags"
+                                             v-if="narration.topic_tags && narration.topic_tags.length > 0">
+                                            <span class="topic-tag-pills__label" th:text="#{sidecar.tags}">Tags</span>
+                                            <button type="button"
+                                                    class="topic-pill"
+                                                    v-for="slug in visibleNarrationTopicTags(narration)"
+                                                    v-bind:key="slug"
+                                                    v-bind:class="{'topic-pill--active': activeTopicTags.includes(slug)}"
+                                                    v-on:click.stop="applyTagFilter(slug)">
+                                                {{ taxonomyLabel(slug) }}
+                                            </button>
+                                            <button type="button"
+                                                    class="hadith-tags-toggle"
+                                                    v-if="shouldShowNarrationTagToggle(narration)"
+                                                    v-on:click.stop="toggleNarrationTags(narration)">
+                                                {{ narration.mobileTagsExpanded ? tr('js.showLess', 'Show less') : tr('js.showMore', 'Show more') }}
+                                            </button>
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-2 hadith-header-actions hadith-card__actions">
+                                            <div class="dropdown hadith-copy-dropdown">
+                                                <button class="icon-action icon-action--copy hadith-copy-trigger"
+                                                        type="button"
+                                                        data-bs-toggle="dropdown"
+                                                        data-bs-auto-close="true"
+                                                        aria-expanded="false"
+                                                        aria-label="Copy hadith text" th:aria-label="#{card.copy}"
+                                                        title="Copy hadith text" th:title="#{card.copy}">
+                                                    <i class="fa fa-copy" aria-hidden="true"></i>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end hadith-copy-menu">
+                                                    <li>
+                                                        <button class="dropdown-item"
+                                                                type="button"
+                                                                v-on:click="copyNarrationField(narration, 'english')">
+                                                            {{ tr('card.copyEnglish', 'Copy English') }}
+                                                        </button>
+                                                    </li>
+                                                    <li>
+                                                        <button class="dropdown-item"
+                                                                type="button"
+                                                                v-on:click="copyNarrationField(narration, 'arabic')">
+                                                            {{ tr('card.copyArabic', 'Copy Arabic') }}
+                                                        </button>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <button class="icon-action icon-action--save" type="button"
+                                                    v-on:click.stop.prevent="saveNarrationToCollection(narration)"
+                                                    aria-label="Save hadith" th:aria-label="#{card.save}" title="Save to collection" th:title="#{card.saveToCollection}">
+                                                <i class="fa fa-bookmark" aria-hidden="true"></i>
+                                            </button>
+                                            <button class="icon-action icon-action--edit" type="button"
+                                                    v-if="canEditNarrations()"
+                                                    v-on:click.stop.prevent="openNarrationEditor(narration)"
+                                                    aria-label="Edit hadith" title="Edit hadith" th:attr="aria-label=#{js.editHadith},title=#{js.editHadith}">
+                                                <i class="fa fa-pencil" aria-hidden="true"></i>
+                                            </button>
+                                            <button class="icon-action icon-action--remove" type="button"
+                                                    v-if="collectionMode"
+                                                    v-on:click="removeNarrationFromCurrentCollection(narration)"
+                                                    aria-label="Remove from collection" title="Remove from collection" th:attr="aria-label=#{js.removeFromCollection},title=#{js.removeFromCollection}">
+                                                <i class="fa fa-trash-can" aria-hidden="true"></i>
+                                            </button>
+                                            <a class="icon-action icon-action--report" target="_blank"
+                                               v-bind:href="reportNarrationHref(narration)"
+                                               v-on:click.stop
+                                               aria-label="Report hadith" th:aria-label="#{card.report}" title="Report" th:title="#{card.reportShort}">
+                                                <i class="fa fa-flag" aria-hidden="true"></i>
+                                            </a>
+                                            <div class="dropdown hadith-share-dropdown">
+                                                <button class="icon-action icon-action--share hadith-share-trigger"
+                                                        type="button"
+                                                        data-bs-toggle="dropdown"
+                                                        data-bs-auto-close="true"
+                                                        aria-expanded="false"
+                                                        aria-label="Share hadith" th:aria-label="#{card.share}"
+                                                        title="Share" th:title="#{card.share}">
+                                                    <i class="fa fa-share-from-square" aria-hidden="true"></i>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end hadith-copy-menu">
+                                                    <li>
+                                                        <button class="dropdown-item"
+                                                                type="button"
+                                                                v-on:click="copyHadithStaticUrl(narration._id || narration.id)">
+                                                            {{ tr('card.copyLink', 'Copy link') }}
+                                                        </button>
+                                                    </li>
+                                                    <!--/* One entry, not two: the dialog behind it shows
+                                                         the card and lets you switch theme there, where
+                                                         you can see what the choice does. Light exists
+                                                         because MailPoet templates are white and a navy
+                                                         block reads as a foreign object dropped into one. */-->
+                                                    <li>
+                                                        <button class="dropdown-item"
+                                                                type="button"
+                                                                v-on:click="shareHadithCardImage(narration)">
+                                                            {{ tr('card.shareImage', 'Share as image') }}
+                                                        </button>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <!--/* For everybody: signed out, it says what an account is for (sign-in-prompt.js). Its
+                                                 state is my-notes.js's to set. The chip shows until the date in that file. */-->
+                                            <button type="button" class="icon-action icon-action--note note-toggle" v-bind:data-note-toggle="narration._id || narration.id"
+                                                    aria-expanded="false" aria-label="My note" th:aria-label="#{note.mine}"
+                                                    title="My note" th:title="#{note.mine}">
+                                                <i class="fa fa-feather-pointed" aria-hidden="true"></i>
+                                                <span class="note-toggle__new" th:text="#{note.new}">New</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </article>
+                <div class="hadith-divider" v-if="index < narrations.length - 1" aria-hidden="true">
+                    <span class="hadith-divider__line"></span>
+                    <span class="hadith-divider__motif">۞</span>
+                    <span class="hadith-divider__line"></span>
+                </div>
+                <!--/* Empty in the markup on every host. support-nudge.js fills it on rewayaat.info only. */-->
+                <div class="support-slot support-slot--search" data-support-slot="search"
+                     v-if="index === 9 && narrations.length > 10 && !collectionMode"></div>
+            </div>
+        </div>
+
+        <p class="search-window-cap" role="status" v-if="windowCapReached">{{ windowCapText }}</p>
+
+        <div v-if="!collectionMode && hasMoreNarrationsToReveal"
+             ref="scrollSentinel"
+             class="search-reveal-sentinel">
+            <span th:text="#{js.loadingMore}">Loading more results...</span>
+        </div>
+
+        <div class="mt-4" v-if="collectionMode">
+            <pagination class="pagination pagination--bottom"></pagination>
+        </div>
+    </div>
+    </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="site-footer__grid">
+            <div>
+                <div class="site-footer__title" th:text="#{site.name}">Rewayaat</div>
+                <p class="site-footer__text" th:if="${academyHost}">
+                    <span th:text="#{footer.projectOf}">A project of the</span>
+                    <a href="https://academyofislam.com" target="_blank" rel="noopener noreferrer" class="site-footer__link" th:text="#{footer.academyFull}">Academy for Learning Islam</a>
+                    <span th:text="#{footer.blurb}">Search, browse, and study Shi'i narrations in Arabic and English.</span>
+                </p>
+                <p class="site-footer__text" th:unless="${academyHost}" th:text="#{site.footer.textOwn}">Search, browse, and study Shi'i narrations in Arabic and English.</p>
+            </div>
+            <div>
+                <div class="site-footer__label" th:text="#{footer.explore}">Explore</div>
+                <div class="site-footer__links">
+                    <a href="/updates.html" th:href="@{${arPrefix} ?: '' } + '/updates.html'" th:text="#{footer.updates}">Updates</a>
+                    <a href="/search_tips.html" th:href="@{${arPrefix} ?: '' } + '/search_tips.html'"
+                       th:text="#{footer.searchTips}">Search Tips</a>
+                    <a href="/swagger-ui.html" target="_blank" rel="noopener noreferrer" th:text="#{footer.apiDocs}">API Documentation</a>
+                </div>
+            </div>
+            <div>
+                <div class="site-footer__label" th:text="#{footer.contact}">Contact</div>
+                <div class="site-footer__links">
+                    <a href="/contact" th:href="@{${arPrefix} ?: '' } + '/contact'" th:text="#{footer.contactPage}">Write to us</a>
+                    <a href="https://github.com/rewayaat/rewayaat" target="_blank" rel="noopener noreferrer" th:text="#{footer.github}">GitHub Repository</a>
+                    <a th:if="${academyHost}" href="https://academyofislam.com" target="_blank" rel="noopener noreferrer" th:text="#{footer.academy}">Academy of Islam</a>
+                </div>
+            </div>
+        </div>
+        <div class="site-footer__bottom">
+            <span th:if="${academyHost}" th:utext="#{footer.rights}">&copy; 2026 Academy for Learning Islam (A.L.I.)</span>
+                    <span th:unless="${academyHost}" th:utext="#{footer.rightsOwn}">&copy; 2026 The Hadith Database</span>
+            <div class="site-footer__social">
+                <a href="https://github.com/rewayaat/rewayaat" target="_blank" rel="noopener noreferrer" title="GitHub"><i class="fa-brands fa-github"></i></a>
+                <a href="/swagger-ui.html" target="_blank" rel="noopener noreferrer" title="REST API"><i class="fa fa-code"></i></a>
+                <a href="/contact" th:href="@{${arPrefix} ?: '' } + '/contact'" title="Write to us" th:title="#{footer.contactPage}"><i class="fa fa-envelope"></i></a>
+            </div>
+            <span th:text="#{footer.disclaimer}">Content and translations remain the responsibility of their original sources.</span>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
+<script crossorigin="anonymous" src="https://cdn.ravenjs.com/3.22.3/raven.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/noty/3.1.4/noty.min.js"></script>
+<script src="/js/share-card-modal.js" th:src="@{/js/share-card-modal.js}"></script>
+<script src="/js/sign-in-prompt.js" th:src="@{/js/sign-in-prompt.js}"></script>
+<script src="/js/my-notes.js" th:src="@{/js/my-notes.js}" defer></script>
+<!--/* Must precede the application scripts: they read window.I18N as they initialise. */-->
+<th:block th:replace="~{fragments/i18n-js :: i18n}"></th:block>
+<script src="/js/vue-components.js" th:src="@{/js/vue-components.js}"></script>
+<script src="/js/tafsir-explanation.js" th:src="@{/js/tafsir-explanation.js}"></script>
+<script src="/js/matched-name.js" th:src="@{/js/matched-name.js}"></script>
+<script src="/js/rewayaat.js" th:src="@{/js/rewayaat.js}"></script>
+<script src="/js/narrator-preview.js" th:src="@{/js/narrator-preview.js}" defer></script>
+<script src="/js/verse-links.js" th:src="@{/js/verse-links.js}" defer></script>
+<script src="/js/narrator-drawer.js" th:src="@{/js/narrator-drawer.js}" defer></script>
+<!--/* The chain panel on a search result is drawn by Vue from chain_people; this is
+     what fills it with what the books say of each man, the same as on a hadith page. */-->
+<script src="/js/rijal-chain.js" th:src="@{/js/rijal-chain.js}" defer></script>
+<script src="/js/publisher-edits.js" th:src="@{/js/publisher-edits.js}" defer></script>
+<script src="/js/site-announcement.js" th:src="@{/js/site-announcement.js}"></script>
+<script src="/js/locale-preference.js" th:src="@{/js/locale-preference.js}"></script>
+    <script src="/js/nav-menu.js" th:src="@{/js/nav-menu.js}" defer></script>
+    <script src="/js/support-nudge.js" th:src="@{/js/support-nudge.js}" defer></script>
+    <script src="/js/list-depth.js" th:src="@{/js/list-depth.js}" defer></script>
+    <script src="/js/home-sky.js" th:src="@{/js/home-sky.js}" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" th:async="async"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/0.3.6/marked.min.js" th:defer="defer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" th:defer="defer"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<div id="modal"></div>
+<script th:inline="javascript" type="text/javascript">
+    /*<![CDATA[*/
+    $(document).ready(function() {
+       var query = [[${query}]];
+       var page = [[${page}]];
+       var sort_fields = [[${sort_fields}]];
+       loadQuery(query, page, sort_fields);
+    });
+    /*]]>*/
+
+    // Eid banner dismiss
+    (function() {
+        var banner = document.getElementById('eid-banner');
+        var btn = document.getElementById('eidBannerClose');
+        if (banner && btn) {
+            btn.addEventListener('click', function() { banner.classList.add('is-hidden'); });
+        }
+    })();
+
+    // Feedback toast — shows once after 5 min
+    (function() {
+        function storageGet(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
+        function storageSet(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+        if (storageGet('hdp_feedback_dismissed')) return;
+        setTimeout(function() {
+            if (document.getElementById('feedbackToast')) return;
+            // Named for what it is. It used to be `t`, which shadowed the t()
+            // i18n helper inside this function - so the moment these strings
+            // were translated, every t('feedback.…') call in here was trying to
+            // invoke a <div> and the toast died with "t is not a function" on
+            // every page of the site, in both languages.
+            var toast = document.createElement('div');
+            toast.id = 'feedbackToast';
+            toast.setAttribute('role', 'dialog');
+            toast.setAttribute('aria-label', 'Feedback');
+            var selectedRating = 0;
+            toast.innerHTML =
+                '<div style="display:flex;align-items:flex-start;gap:12px;">' +
+                    '<i class="fa fa-comment-dots" style="font-size:1.4rem;color:#d4940a;margin-top:2px;flex-shrink:0;"></i>' +
+                    '<div style="flex:1;min-width:0;">' +
+                        '<div style="font-weight:600;font-size:0.95rem;margin-bottom:8px;">' + t('feedback.title', 'How are you finding HDP?') + '</div>' +
+                        '<div id="feedbackStars" style="display:flex;gap:4px;margin-bottom:10px;font-size:1.4rem;cursor:pointer;" aria-label="Rate 1 to 5 stars">' +
+                            '<span data-star="1" style="color:#555;transition:color .15s;">&#9733;</span>' +
+                            '<span data-star="2" style="color:#555;transition:color .15s;">&#9733;</span>' +
+                            '<span data-star="3" style="color:#555;transition:color .15s;">&#9733;</span>' +
+                            '<span data-star="4" style="color:#555;transition:color .15s;">&#9733;</span>' +
+                            '<span data-star="5" style="color:#555;transition:color .15s;">&#9733;</span>' +
+                        '</div>' +
+                        '<div style="font-size:0.75rem;color:#888;margin-bottom:8px;">' + t('feedback.subtitle', 'Your feedback helps us improve the platform') + '</div>' +
+                        '<input id="feedbackName" type="text" placeholder="Name (optional)" ' +
+                            'style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid #3a3a55;background:#252540;color:#e0e0e0;font-size:0.84rem;font-family:inherit;margin-bottom:6px;-webkit-appearance:none;" />' +
+                        '<input id="feedbackEmail" type="email" placeholder="Email (optional)" ' +
+                            'style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid #3a3a55;background:#252540;color:#e0e0e0;font-size:0.84rem;font-family:inherit;margin-bottom:6px;-webkit-appearance:none;" />' +
+                        '<textarea id="feedbackComment" rows="2" placeholder="Any features you\'d like or bugs to report? (optional)" ' +
+                            'style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid #3a3a55;background:#252540;color:#e0e0e0;font-size:0.84rem;font-family:inherit;resize:vertical;min-height:48px;-webkit-appearance:none;"></textarea>' +
+                        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">' +
+                            '<button id="feedbackSubmit" disabled style="padding:6px 18px;border-radius:6px;background:#d4940a;color:#fff;font-size:0.84rem;font-weight:600;border:none;cursor:pointer;opacity:0.4;-webkit-tap-highlight-color:transparent;">' + t('feedback.submit', 'Submit') + '</button>' +
+                            '<button id="feedbackDismiss" style="padding:6px 12px;border-radius:6px;background:transparent;border:1px solid rgba(255,255,255,0.15);color:#aaa;font-size:0.8rem;cursor:pointer;-webkit-tap-highlight-color:transparent;">' + t('feedback.maybeLater', 'Maybe later') + '</button>' +
+                            '<span id="feedbackThanks" style="display:none;color:#4ade80;font-size:0.84rem;font-weight:500;">' + t('feedback.thanks', 'Thanks for your feedback!') + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<button id="feedbackClose" style="background:none;border:none;color:#888;font-size:1.2rem;cursor:pointer;padding:0 0 0 8px;line-height:1;-webkit-tap-highlight-color:transparent;" aria-label="Dismiss">&times;</button>' +
+                '</div>';
+            Object.assign(toast.style, {
+                position: 'fixed', bottom: '24px', right: '24px', zIndex: '9999',
+                background: '#1a1a2e', border: '1px solid #2a2a44',
+                borderRadius: '12px', padding: '20px 22px',
+                maxWidth: '380px', width: 'calc(100vw - 48px)',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(212,148,10,0.15)',
+                fontFamily: "'Manrope', sans-serif", color: '#e0e0e0',
+                opacity: '0', transform: 'translateY(12px)',
+                transition: 'opacity 0.4s, transform 0.4s',
+                boxSizing: 'border-box',
+                paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))'
+            });
+            document.body.appendChild(toast);
+            requestAnimationFrame(function() {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateY(0)';
+            });
+
+            var stars = toast.querySelectorAll('#feedbackStars span');
+            var submitBtn = document.getElementById('feedbackSubmit');
+            stars.forEach(function(s) {
+                s.addEventListener('click', function() {
+                    selectedRating = parseInt(this.getAttribute('data-star'));
+                    stars.forEach(function(star) {
+                        star.style.color = parseInt(star.getAttribute('data-star')) <= selectedRating ? '#d4940a' : '#555';
+                    });
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+                });
+                s.addEventListener('mouseenter', function() {
+                    var hoverVal = parseInt(this.getAttribute('data-star'));
+                    stars.forEach(function(star) {
+                        star.style.color = parseInt(star.getAttribute('data-star')) <= hoverVal ? '#e8b84a' : '#555';
+                    });
+                });
+            });
+            document.getElementById('feedbackStars').addEventListener('mouseleave', function() {
+                stars.forEach(function(star) {
+                    star.style.color = parseInt(star.getAttribute('data-star')) <= selectedRating ? '#d4940a' : '#555';
+                });
+            });
+
+            submitBtn.addEventListener('click', function() {
+                if (selectedRating < 1) return;
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Sending...';
+                var comment = (document.getElementById('feedbackComment').value || '').trim();
+                var fbName = (document.getElementById('feedbackName').value || '').trim();
+                var fbEmail = (document.getElementById('feedbackEmail').value || '').trim();
+                var payload = { rating: selectedRating, comment: comment };
+                if (fbName) payload.name = fbName;
+                if (fbEmail) payload.email = fbEmail;
+                fetch('/v1/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).then(function(r) { return r.json(); }).then(function(data) {
+                    if (data.ok) {
+                        document.getElementById('feedbackThanks').style.display = 'inline';
+                        submitBtn.style.display = 'none';
+                        document.getElementById('feedbackDismiss').style.display = 'none';
+                        storageSet('hdp_feedback_dismissed', '1');
+                        setTimeout(function() { dismiss(); }, 2500);
+                    } else {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = t('feedback.submit', 'Submit');
+                    }
+                }).catch(function() {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = t('feedback.submit', 'Submit');
+                });
+            });
+
+            function dismiss() {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(12px)';
+                setTimeout(function() { if (toast.parentNode) toast.remove(); }, 400);
+                storageSet('hdp_feedback_dismissed', '1');
+            }
+            var closeBtn = document.getElementById('feedbackClose');
+            var dismissBtn = document.getElementById('feedbackDismiss');
+            if (closeBtn) closeBtn.addEventListener('click', dismiss);
+            if (dismissBtn) dismissBtn.addEventListener('click', dismiss);
+        }, 5 * 60 * 1000);
+    })();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3HSRTQD7GM"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-3HSRTQD7GM');
+</script>
+</body>
+</html>

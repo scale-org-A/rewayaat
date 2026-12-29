@@ -1,0 +1,518 @@
+package com.rewayaat.service;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.rewayaat.core.CorpusKinds;
+import com.rewayaat.core.ChainLinks;
+import com.rewayaat.core.HadithDisplaySegmenter;
+import com.rewayaat.core.ImamInBody;
+import com.rewayaat.core.KulayniGroups;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Component;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/**
+ * Shapes one narration for the shared hadith card.
+ *
+ * <p>Lives here rather than in a controller because three surfaces render the same
+ * card: chapter pages, the narration's own page, and — through the same class names —
+ * the search results. Building the model in two places is how the surfaces started to
+ * drift the first time.
+ */
+@Component
+public class HadithCardFactory {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(HadithCardFactory.class);
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    /**
+     * What a narration card needs, in both languages.
+     *
+     * <p>Built rather than listed so the Arabic twin of a field cannot be forgotten when
+     * a field is added.
+     */
+    public static final List<String> CARD_FIELDS = buildCardFields();
+
+    private static List<String> buildCardFields() {
+        List<String> translated = List.of("book", "part", "section", "chapter", "source",
+                "edition", "publisher", "notes");
+        List<String> fields = new ArrayList<>(List.of(
+                "number", "english", "arabic", "volume", "topic_tags", "llm_similar", "kind", "ai_generated",
+                // chain_links / chain_links_en are the spans that turn the names inside the
+                // printed isnad into links. Without them the card still draws its RIJAL
+                // panel from chain_people, so the omission read as "the panel works, the
+                // chain is plain text" rather than as a missing field.
+                "chain_people", "chain_links", "chain_links_en",
+                // What we changed in a publisher's text, shown by the "Edited" label.
+                "publisher_edits"));
+        for (String field : translated) {
+            fields.add(field);
+            fields.add(field + "_ar");
+        }
+        return List.copyOf(fields);
+    }
+
+    private final BookCatalog catalog;
+    private final TopicLabelSource topicLabels;
+    private final MessageSource messages;
+
+    public HadithCardFactory(BookCatalog catalog, TopicLabelSource topicLabels,
+                             MessageSource messages) {
+        this.catalog = catalog;
+        this.topicLabels = topicLabels;
+        this.messages = messages;
+    }
+
+    /**
+     * @param tagBase the page a tag pill filters — the page the card is on. A tag pill
+     *                filters in place rather than running a search, because the search
+     *                backend has no topic_tags field syntax.
+     */
+    public Map<String, Object> build(String id, Map<String, Object> source, String tagBase, String baseUrl) {
+        return build(id, source, tagBase, baseUrl, PageLocale.ENGLISH);
+    }
+
+    /**
+     * The same card, named and linked in the reader's language.
+     *
+     * <p>An Arabic page was showing this sidecar entirely in English — the labels, the
+     * book and chapter names, and links that took the reader back to the English site
+     * — because the card was built without knowing which language it was being built
+     * for. The share-card renderer draws in English and keeps the shorter signature.
+     */
+    public Map<String, Object> build(String id, Map<String, Object> source, String tagBase,
+                                     String baseUrl, PageLocale locale) {
+        Map<String, Object> segmented = new LinkedHashMap<>();
+        segmented.put("english", source.get("english"));
+        segmented.put("arabic", source.get("arabic"));
+        try {
+            HadithDisplaySegmenter.enrich(segmented);
+        } catch (Exception e) {
+            LOGGER.debug("Could not segment narration {}", id, e);
+        }
+
+        String book = str(source.get("book"));
+        String number = str(source.get("number"));
+
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("id", id);
+        row.put("url", locale.prefix() + "/hadith/" + id);
+        row.put("number", number);
+        String bookLabel = localised(source, "book", book, locale);
+        row.put("label", (bookLabel + (number.isBlank() ? "" : " #" + number)).trim());
+        // The isnād carries a link on each name whose man the rijāl books identify; the
+        // spans were measured against this same segmenter's output (see ChainLinks).
+        Object chainLinks = source.get("chain_links");
+        // English is what most readers of this site see, and its links are not resolved a
+        // second time: the English chain was aligned against the Arabic one name for name,
+        // so a name carries the man the Arabic name in the same place was given and the two
+        // languages cannot disagree about the same isnād (see chain_links_en.py).
+        Object chainLinksEn = source.get("chain_links_en");
+        row.put("englishChain", ChainLinks.render(str(segmented.get("englishChain")),
+                chainLinksEn, locale.prefix()));
+        // The names the English links place outside the chain block (see ChainLinks.linkBody).
+        row.put("english", ChainLinks.linkBody(
+                firstNonBlank(str(segmented.get("englishContent")), str(source.get("english"))),
+                str(source.get("english")), chainLinksEn, locale.prefix()));
+        row.put("arabicChain", ChainLinks.render(str(segmented.get("arabicChain")),
+                chainLinks, locale.prefix()));
+        row.put("arabic", firstNonBlank(str(segmented.get("arabicContent")), str(source.get("arabic"))));
+        row.put("notes", notesFor(source, locale));
+        // An entry of al-Ṣadūq's mashyakha: part of the book, not a narration.
+        // The English, never the narration: the card says who translated it, not who said it.
+        row.put("aiGenerated", Boolean.TRUE.equals(source.get("ai_generated")));
+        // The English site only, and not over an AI translation: that label already says the
+        // words are not the publisher's, and the two would share a corner.
+        if (source.get("publisher_edits") instanceof List<?> edits && !edits.isEmpty()
+                && !locale.isArabic() && !Boolean.TRUE.equals(source.get("ai_generated"))) {
+            row.put("edits", write(edits));
+        }
+        row.put("notANarration", CorpusKinds.MASHYAKHA.equals(source.get(CorpusKinds.FIELD)));
+        row.put("metadata", metadataRows(source, number, locale));
+        row.put("tags", topicTags(source, tagBase, locale));
+        row.put("tagSlugs", tagSlugs(source));
+        row.put("similarCount", source.get("llm_similar") instanceof List<?> l ? l.size() : 0);
+        row.put("shareUrl", baseUrl + "/hadith/" + id);
+        addChain(row, KulayniGroups.name(source.get("chain_people"), str(source.get("book")),
+                str(source.get("arabic")), locale.prefix()), str(row.get("arabic")), locale);
+        // The generated share card, in the two themes the share menu offers. Dark is the
+        // default and is what og:image points at; light exists for the newsletter, whose
+        // templates are white.
+        row.put("reportHref", reportHref(id, book, number, baseUrl));
+        row.put("copyJson", write(Map.of(
+                "english", stripHtml(str(source.get("english"))),
+                "arabic", stripHtml(str(source.get("arabic"))))));
+        return row;
+    }
+
+    /**
+     * The isnād as the rijāl panel draws it: one entry per link, in the order the chain
+     * says them, with the counts the panel's summary line is made of.
+     *
+     * <p>Nothing here is worked out from the narration text. The resolver decided offline
+     * who each phrase is and stored the answer as {@code chain_people}; this only sorts
+     * those answers into the four kinds of link the panel draws differently. A narration
+     * with no {@code chain_people} gets an empty list and no panel, rather than a panel
+     * that says it knows nothing.
+     *
+     * <p>A relative («أبيه») the resolver named a man for is drawn as that man. One it did
+     * not is drawn as an unidentified name, because that is what it is to a reader: a
+     * step in the chain that no book holds an entry for.
+     *
+     * <p>{@code open} marks a link whose connector to the one below is dashed, which is
+     * every step that touches a collective or an unidentified man on either side. The weak
+     * joint is a property of the pair, not of one link, so it is decided here once and the
+     * stylesheet only draws it.
+     */
+    private static void addChain(Map<String, Object> row, Object stored, String body,
+                                 PageLocale locale) {
+        List<Map<String, Object>> links = new ArrayList<>();
+        int identified = 0;
+        int notFound = 0;
+        int groups = 0;
+        int namedGroups = 0;
+        int several = 0;
+        int imams = 0;
+        int named = 0;
+        if (stored instanceof List<?> items) {
+            for (Object item : items) {
+                if (!(item instanceof Map<?, ?> raw)) {
+                    continue;
+                }
+                String words = str(raw.get("t"));
+                if (words.isBlank()) {
+                    continue;
+                }
+                String person = str(raw.get("p"));
+                String slug = str(raw.get("g"));
+                String declared = str(raw.get("k"));
+                String kind;
+                List<Map<String, String>> candidates = candidatesOf(raw.get("c"), locale);
+                // A pointer inside a quoted chain. Muḥsinī's Muʿjam prints «[231/2] الكافي:»
+                // and then al-Kāfī's own isnād, so its «وعنه» reaches back inside al-Kāfī,
+                // where this book has printed nothing. There is no narration here to link
+                // it to, so the step names the book that holds the answer instead.
+                String quotedFrom = str(raw.get("qf"));
+                if (!quotedFrom.isBlank()) {
+                    Map<String, Object> quoted = new LinkedHashMap<>();
+                    quoted.put("words", words);
+                    quoted.put("kind", "backref");
+                    quoted.put("person", "");
+                    quoted.put("weak", false);
+                    quoted.put("quotedFrom", quotedFrom);
+                    links.add(quoted);
+                    continue;
+                }
+                // «وبهذا الإسناد» — the chain above, repeated. Not a man and not an
+                // unnamed one either: it points at a narration, and the step says which.
+                if ("backref_chain".equals(declared)) {
+                    Map<String, Object> back = new LinkedHashMap<>();
+                    back.put("words", words);
+                    back.put("kind", "backref");
+                    back.put("person", "");
+                    back.put("weak", false);
+                    String refers = str(raw.get("r"));
+                    if (!refers.isBlank()) {
+                        back.put("href", locale.prefix() + "/hadith/" + refers);
+                        back.put("number", str(raw.get("rn")));
+                    }
+                    links.add(back);
+                    continue;
+                }
+                if (raw.get(KulayniGroups.MEMBERS) != null || raw.get(KulayniGroups.EITHER) != null) {
+                    kind = "group";
+                    namedGroups++;
+                } else if ("collective".equals(declared)) {
+                    kind = "collective";
+                    groups++;
+                } else if ("imam".equals(declared) && !person.isBlank()) {
+                    // Counted on his own. Nobody grades an Imam, so he is not one of the
+                    // men the rijāl books identified; left out of every count, though, the
+                    // summary stopped adding up — a chain of the fourteen written out in
+                    // full read "9 links · 1 identified · 3 not found".
+                    kind = "imam";
+                    imams++;
+                } else if (!person.isBlank()) {
+                    kind = "man";
+                    identified++;
+                } else if (!candidates.isEmpty()) {
+                    // The resolver found two to nine men of this name and would not pick
+                    // one. That is not "not found", and counting it as such told the reader
+                    // nobody was known when several men were; it is its own kind and count.
+                    kind = "several";
+                    several++;
+                } else {
+                    kind = "unknown";
+                    notFound++;
+                }
+                if ("name".equals(declared)) {
+                    named++;
+                }
+                // An undecided step is open like an unidentified one: the joint is not known.
+                boolean open = "collective".equals(kind) || "unknown".equals(kind)
+                        || "several".equals(kind) || raw.get(KulayniGroups.EITHER) != null;
+                Map<String, Object> link = new LinkedHashMap<>();
+                link.put("words", words);
+                link.put("kind", kind);
+                link.put("person", person);
+                link.put("weak", open);
+                if (!person.isBlank() && !"collective".equals(kind)) {
+                    link.put("href", locale.prefix() + "/narrator/" + person
+                            + (slug.isBlank() ? "" : "/" + slug));
+                }
+                if (raw.get(KulayniGroups.MEMBERS) != null) {
+                    link.put("members", raw.get(KulayniGroups.MEMBERS));
+                }
+                boolean either = raw.get(KulayniGroups.EITHER) != null;
+                link.put("either", either);
+                if ("several".equals(kind)) {
+                    link.put("candidates", candidates);
+                    String refused = str(raw.get("rf"));
+                    if (!refused.isBlank()) {
+                        link.put("refused", refused);
+                    }
+                }
+                links.add(link);
+            }
+        }
+        for (int i = 0; i < links.size(); i++) {
+            boolean below = i + 1 < links.size() && (Boolean) links.get(i + 1).get("weak");
+            links.get(i).put("open", (Boolean) links.get(i).get("weak") || below);
+        }
+        // Where the isnād does not name an Imam, the narration itself often does: «… قال:
+        // سمعت أبا عبد الله جعفر بن محمد عليهما السلام يقول». The report rests on him
+        // either way, and a panel that stopped at the last narrator was showing a chain
+        // that looked truncated. He is not added as a step — he is not in the chain, and
+        // the counts above are counts of the chain — but the panel says where it ends.
+        Map<String, String> ends = ImamInBody.endsInBody(stored, body, locale.prefix());
+        if (ends != null) {
+            if (locale.isArabic()) {
+                ends.put("words", ends.get("wordsAr"));
+            }
+            row.put("chainEndsInBody", ends);
+        }
+        row.put("chain", links);
+        // The rail badge used to count only the steps the cutter called names, so a chain
+        // written out as the fourteen — every step of it an Imam — showed 3 beside a panel
+        // whose first words are "9 links". The badge counts what the panel draws.
+        row.put("chainNamed", links.size());
+        row.put("chainNames", named);
+        row.put("chainIdentified", identified);
+        row.put("chainNotFound", notFound);
+        row.put("chainGroups", groups);
+        row.put("chainNamedGroups", namedGroups);
+        row.put("chainSeveral", several);
+        row.put("chainImams", imams);
+        row.put("chainIds", links.stream().map(l -> str(l.get("person")))
+                .filter(v -> !v.isBlank()).distinct().collect(Collectors.joining(",")));
+    }
+
+    /**
+     * The men an undecided step could be, each with the page that would settle it. Built
+     * the way a {@code man} link is, so a candidate lands on the same URL the identified
+     * step would have. Anything without a person id is skipped; a name the index could not
+     * supply falls back to the id rather than an empty link.
+     */
+    private static List<Map<String, String>> candidatesOf(Object stored, PageLocale locale) {
+        List<Map<String, String>> found = new ArrayList<>();
+        if (!(stored instanceof List<?> items)) {
+            return found;
+        }
+        for (Object item : items) {
+            if (!(item instanceof Map<?, ?> raw)) {
+                continue;
+            }
+            String person = str(raw.get("p"));
+            if (person.isBlank()) {
+                continue;
+            }
+            String slug = str(raw.get("g"));
+            String name = str(raw.get("n"));
+            Map<String, String> candidate = new LinkedHashMap<>();
+            candidate.put("person", person);
+            candidate.put("name", name.isBlank() ? person : name);
+            // The epithet is stored in English only; the Arabic name already carries the
+            // nisba it is taken from, so the Arabic page shows the name alone.
+            candidate.put("title", locale.isArabic() ? "" : str(raw.get("h")));
+            candidate.put("href", locale.prefix() + "/narrator/" + person
+                    + (slug.isBlank() ? "" : "/" + slug));
+            found.add(candidate);
+        }
+        return found;
+    }
+
+    /**
+     * The sidecar rows, in the order and with the icons the search card uses.
+     *
+     * <p>Book, volume, part and chapter each carry a URL. Section is the one level with
+     * no page of its own, so it renders as plain text rather than as a link that leads
+     * nowhere. Part was plain text too until part pages existed; it is a link now.
+     */
+    private List<Map<String, String>> metadataRows(Map<String, Object> source, String number,
+                                                   PageLocale locale) {
+        String book = str(source.get("book"));
+        String volume = str(source.get("volume"));
+        String chapter = str(source.get("chapter"));
+
+        Optional<BookCatalog.Book> catalogued = catalog.bookByName(book);
+        String bookUrl = catalogued.map(b -> "/books/" + b.slug()).orElse(null);
+        String volumeUrl = bookUrl == null || volume.isBlank() || catalogued.get().volumes().size() <= 1
+                ? null : bookUrl + "/volume/" + encode(volume);
+        String chapterUrl = catalog.chapterFor(book, volume, str(source.get("part")),
+                str(source.get("section")), chapter).map(BookCatalog.Chapter::url).orElse(null);
+        // Matched within the volume: the same part title recurs across volumes, and the
+        // catalogue disambiguates the slugs accordingly.
+        String partTitle = str(source.get("part"));
+        String partUrl = partTitle.isBlank() ? null : catalogued
+                .flatMap(b -> b.partsInVolume(volume).stream()
+                        .filter(candidate -> partTitle.equals(candidate.title()))
+                        .findFirst())
+                .map(BookCatalog.Part::url)
+                .orElse(null);
+
+        List<Map<String, String>> rows = new ArrayList<>();
+        addRow(rows, "fa fa-hashtag", label("card.hadithNumber", locale), number, null, locale);
+        addRow(rows, "fa fa-book", label("filter.book", locale),
+                localised(source, "book", book, locale), bookUrl, locale);
+        addRow(rows, "fa fa-layer-group", label("filter.volume", locale), volume, volumeUrl, locale);
+        addRow(rows, "fa fa-bookmark", label("filter.section", locale),
+                localised(source, "section", str(source.get("section")), locale), null, locale);
+        addRow(rows, "fa fa-clone", label("filter.part", locale),
+                localised(source, "part", partTitle, locale), partUrl, locale);
+        addRow(rows, "fa fa-heading", label("filter.chapter", locale),
+                localised(source, "chapter", chapter, locale), chapterUrl, locale);
+        addRow(rows, "fa fa-arrow-right-from-bracket", label("js.source", locale),
+                localised(source, "source", str(source.get("source")), locale), null, locale);
+        addRow(rows, "fa fa-quote-right", label("js.citedFrom", locale),
+                localised(source, "cited_from", str(source.get("cited_from")), locale), null, locale);
+        addRow(rows, "fa fa-pen-to-square", label("card.edition", locale),
+                localised(source, "edition", str(source.get("edition")), locale), null, locale);
+        addRow(rows, "fa fa-building", label("card.publisher", locale),
+                localised(source, "publisher", str(source.get("publisher")), locale), null, locale);
+        return rows;
+    }
+
+    private String label(String key, PageLocale locale) {
+        return messages.getMessage(key, null, key, locale.locale());
+    }
+
+    /**
+     * A narration's notes, which follow a stricter rule than the rest.
+     *
+     * <p>Every other field falls back to its English when there is no Arabic: a chapter
+     * named in English is still a usable citation. A note is not a name, it is an essay —
+     * the fifteen that exist run to 3,680 characters of translator's commentary — and
+     * dropping one of those into an Arabic page is not a citation the reader can still
+     * use, it is a wall of English. So the Arabic site shows a note only when the note
+     * itself has been translated.
+     *
+     * <p>The pair is notes/notes_ar, like every other translated field on the document.
+     */
+    private static String notesFor(Map<String, Object> source, PageLocale locale) {
+        if (!locale.isArabic()) {
+            return str(source.get("notes"));
+        }
+        return str(source.get("notes_ar"));
+    }
+
+    /**
+     * The Arabic reading of a field where the index holds one.
+     *
+     * <p>Falling back to the English is deliberate: a blank row would hide a level of
+     * the citation, and a reader who can see the chapter is in English can still use it.
+     */
+    private static String localised(Map<String, Object> source, String field, String english,
+                                    PageLocale locale) {
+        if (!locale.isArabic()) {
+            return english;
+        }
+        String arabic = str(source.get(field + "_ar"));
+        return arabic.isBlank() ? english : arabic;
+    }
+
+    private static void addRow(List<Map<String, String>> rows, String icon, String label,
+                               String value, String url, PageLocale locale) {
+        if (value == null || value.isBlank()) {
+            return;
+        }
+        Map<String, String> row = new LinkedHashMap<>();
+        row.put("icon", icon);
+        row.put("label", label);
+        // Values carrying a number -- the hadith number, the volume, a section written
+        // as "al-qism 1" -- were the last Latin left on an otherwise Arabic panel.
+        row.put("value", LocaleDigits.in(locale, value));
+        if (url != null) {
+            row.put("url", locale.prefix() + url);
+        }
+        rows.add(row);
+    }
+
+    private List<Map<String, String>> topicTags(Map<String, Object> source, String tagBase,
+                                               PageLocale locale) {
+        List<Map<String, String>> tags = new ArrayList<>();
+        if (!(source.get("topic_tags") instanceof List<?> raw) || tagBase == null) {
+            return tags;
+        }
+        for (Object slug : raw) {
+            String value = str(slug);
+            if (value.isBlank()) {
+                continue;
+            }
+            tags.add(Map.of("label", topicLabels.label(value, locale),
+                    // Prefixed like every other link the card carries: a tag pill on an
+                    // Arabic page filters the Arabic chapter, not the English one.
+                    // A fragment, so the chapter has one URL however many topics it holds;
+                    // chapter-filter.js picks the topic from it.
+                    "url", locale.prefix() + tagBase + "#tag=" + encode(value)));
+        }
+        return tags;
+    }
+
+    private static List<String> tagSlugs(Map<String, Object> source) {
+        if (!(source.get("topic_tags") instanceof List<?> raw)) {
+            return List.of();
+        }
+        return raw.stream().map(HadithCardFactory::str).filter(v -> !v.isBlank()).toList();
+    }
+
+    private static String reportHref(String id, String book, String number, String baseUrl) {
+        String descriptor = (book + (number.isBlank() ? "" : " #" + number)).trim();
+        return "/contact?about=narration&id=" + encode(id)
+                + "&label=" + encode(descriptor.isBlank() ? "Hadith " + id : descriptor)
+                + "&url=" + encode(baseUrl + "/hadith/" + id);
+    }
+
+    private String write(Object value) {
+        try {
+            return JSON.writeValueAsString(value);
+        } catch (Exception e) {
+            LOGGER.warn("Could not serialise card data", e);
+            return "{}";
+        }
+    }
+
+    static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
+    private static String stripHtml(String html) {
+        return html == null ? "" : html.replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ").trim();
+    }
+
+    private static String firstNonBlank(String first, String second) {
+        return first != null && !first.isBlank() ? first : (second == null ? "" : second);
+    }
+
+    private static String str(Object value) {
+        return value == null ? "" : value.toString();
+    }
+}

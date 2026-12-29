@@ -1,0 +1,72 @@
+# The MCP endpoints need different nginx settings from the website, and nginx-ingress
+# annotations apply per Ingress object, so they get their own.
+#
+# Three differences from the site ingress, each for a reason:
+#
+#   - Rate limiting. The site allows 50 rpm per client IP, which is generous for a person
+#     and punishing here: every user of the ChatGPT or Claude connector arrives from that
+#     client's shared egress addresses, so one bucket is shared by all of them at once. A
+#     single answer also costs several calls - a search, then a fetch per narration it
+#     wants to read - so the per-request budget is spent far faster than a page view.
+#
+#   - Buffering. Streamable HTTP answers tools/list and tools/call as a one-event SSE
+#     stream. With proxy buffering on, nginx holds the response until the upstream closes,
+#     which turns a streaming transport into a stalled one.
+#
+#   - Read timeout. 60s is fine for a tool call, which returns in milliseconds, but the
+#     client also holds a GET open for server-to-client messages. Claude allows 300s, so
+#     match it rather than dropping a client's stream every minute.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rewayaat-v2-mcp
+  namespace: rewayaat-v2
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    # Cloudflare's own addresses (cloudflare.com/ips-v4). Every reader who comes through it shares
+    # them, so a limit per address would be one limit for everybody.
+    nginx.ingress.kubernetes.io/limit-allowlist: "173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22"
+    nginx.ingress.kubernetes.io/limit-rpm: "300"
+    nginx.ingress.kubernetes.io/limit-burst-multiplier: "5"
+    nginx.ingress.kubernetes.io/proxy-body-size: "1m"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    # No session affinity here: it does not work for this client. Claude's connector
+    # calls from several egress addresses within one conversation and does not return
+    # the cookie nginx sets, so requests were spread across replicas and a session
+    # created on one pod was unknown to the next - 4 of 10 calls succeeded without the
+    # cookie against 10 of 10 with it. The MCP ingress now points at a Deployment with
+    # a single replica instead, which removes the question rather than negotiating it.
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - rewayaat.info
+        - hadith.academyofislam.com
+      secretName: rewayaat-v2-mcp-tls
+  rules:
+    # Both hosts, for the length of the canonical move. rewayaat.info is the host the
+    # guides and the tool citations hand out now; hadith.academyofislam.com stays because
+    # a connector URL is configured once and then lives in someone's client forever, so
+    # removing it would silently break every connector already set up against it.
+    - host: rewayaat.info
+      http:
+        paths:
+          - path: /mcp
+            pathType: Prefix
+            backend:
+              service:
+                name: rewayaat-v2-mcp
+                port:
+                  number: 80
+    - host: hadith.academyofislam.com
+      http:
+        paths:
+          - path: /mcp
+            pathType: Prefix
+            backend:
+              service:
+                name: rewayaat-v2-mcp
+                port:
+                  number: 80

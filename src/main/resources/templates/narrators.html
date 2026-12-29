@@ -1,0 +1,209 @@
+<!doctype html>
+<html th:lang="${htmlLang} ?: 'en'" th:dir="${htmlDir} ?: 'ltr'" lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: sitehead}"></head>
+<body>
+<nav th:replace="~{fragments/site :: sitenav}"></nav>
+
+<main class="container py-3">
+    <nav th:replace="~{fragments/site :: crumbtrail}"></nav>
+
+    <!--/* The hub's own head, as /books has. The page answered «shia rijal» with an h1 reading
+         «Most Narrated From», a title without the word «rijal» in it, and 680 words that were
+         mostly a list: the one page on the site that should rank for the subject did not name
+         it. The head says what rijal is and what is here, in the words people search with. */-->
+    <header class="hub-hero" th:if="${#strings.isEmpty(query)}">
+        <div class="hub-hero__eyebrow" th:text="#{narrators.eyebrow}">Rijāl</div>
+        <h1 class="hub-hero__title" th:text="#{narrators.heading}">Shia Rijal</h1>
+        <p class="hub-hero__lede" th:text="#{narrators.lead}">What rijal is, and what is here.</p>
+    </header>
+
+    <!--/* The page has no search field of its own any more, so it has to say where the one
+         is — and say it with something a reader can press. A sentence reading "search
+         above" is skimmed past; a control that puts the cursor in the real field is not.
+         It is a button, not a second input: two search boxes on one page is the thing
+         this page was fixed for. */-->
+    <div class="narrator-cue" th:if="${#strings.isEmpty(query)}">
+        <button type="button" class="narrator-cue__button" data-focus-site-search>
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <span th:text="#{narrators.cue.button}">Search for a narrator by name</span>
+        </button>
+        <p class="narrator-cue__note" th:utext="#{narrators.cue.note}">
+            Use the search bar at the top of every page.
+        </p>
+    </div>
+
+    <!--/* Nothing typed yet. The books page lists its books rather than asking which one you
+         want, and this does the same: the men these books lean on hardest, heaviest first.
+         The cards are the home page's own, so the two pages read as one site. */-->
+    <section class="home-narrators narrators-browse"
+             th:if="${#strings.isEmpty(query) and !#lists.isEmpty(prominentNarrators)}">
+        <div class="home-section-header">
+            <div>
+                <h2 class="home-section-title" th:text="#{narrators.browseHeading}">Most Narrated From</h2>
+                <p class="home-section-subtitle" th:text="#{narrators.browseSubtitle}">The men these
+                    books lean on most, by the narrations they carry.</p>
+            </div>
+        </div>
+        <div class="browse-narrator-list">
+        <th:block th:each="man, it : ${prominentNarrators}">
+            <th:block th:replace="~{fragments/narrator-card :: card(${man}, ${it.count})}"></th:block>
+        </th:block>
+    </div>
+    </section>
+
+    <!--/* The way to every man, not only to the sixty above: four in five stand in no chain
+         here, so nothing else on the site links to them. */-->
+    <section class="narrator-stands rijal-books" th:if="${#strings.isEmpty(query) and !isArabic and !#maps.isEmpty(byLetter)}">
+        <h2 class="hub-group__label" th:text="#{narrators.by.letters}">Every narrator, A to Z</h2>
+        <nav class="narrator-pages narrator-pages--letters" th:attr="aria-label=#{narrators.by.letters}">
+            <a th:each="l : ${byLetter}" th:href="'/narrators/letter/' + ${l.key}"
+               th:text="${#strings.toUpperCase(l.key)}">A</a>
+        </nav>
+    </section>
+    <section class="narrator-stands rijal-books" th:if="${#strings.isEmpty(query) and !#lists.isEmpty(byImam)}">
+        <h2 class="hub-group__label" th:text="#{narrators.by.imams}">By Imam</h2>
+        <ul class="narrator-list">
+            <li class="narrator-list__row" th:each="i : ${byImam}">
+                <a th:href="${arPrefix} + '/narrators/imam/' + ${i.imam}" th:text="${i.name}">Jaʿfar al-Ṣādiq</a>
+                <span class="narrator-list__city" th:text="${i.men}">3,924</span>
+            </li>
+        </ul>
+    </section>
+
+    <!--/* The books every page is read from, each with what kind of book it is. A reader
+         weighing «al-Najāshī says thiqa» against «al-Khoei says thiqa» needs to know one
+         wrote within reach of the man and the other nine centuries later, reading the first.
+         Names and dates are the ones the narrator pages print (scripts/narrators/
+         index_people.py BOOKS). */-->
+    <section class="narrator-stands rijal-books" th:if="${#strings.isEmpty(query)}">
+        <h2 class="hub-group__label" th:text="#{rijal.books.heading}">The seven rijal books</h2>
+        <table class="narrator-stands__table">
+            <tbody>
+            <tr th:each="key : ${ {'najashi', 'fihrist', 'tusi', 'kashshi', 'duafa', 'ardabili', 'khoei'} }">
+                <th scope="row">
+                    <a th:if="${byBook.get(key) != null}" th:href="${arPrefix} + '/narrators/book/' + ${key}"
+                       th:text="#{narrators.by.count(#{'rijal.book.' + ${key} + '.title'}, ${@localeDigits.grouped(byBook.get(key))})}">Rijāl al-Najāshī (1,246)</a>
+                    <th:block th:if="${byBook.get(key) == null}" th:text="#{'rijal.book.' + ${key} + '.title'}">Rijāl al-Najāshī</th:block>
+                </th>
+                <td>
+                    <span class="rijal-books__author" th:text="#{'rijal.book.' + ${key} + '.author'}">Aḥmad b. ʿAlī al-Najāshī (d. 450)</span>
+                    <span class="rijal-books__about" th:text="#{'rijal.book.' + ${key} + '.about'}">What the book is.</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!--/* What a narrator's page holds, said once here rather than discovered by clicking,
+         with one page to see it on. */-->
+    <section class="narrator-stands rijal-books" th:if="${#strings.isEmpty(query)}">
+        <h2 class="hub-group__label" th:text="#{rijal.page.heading}">What each narrator's page shows</h2>
+        <p class="rijal-books__about" th:text="#{rijal.page.body}">What a page holds.</p>
+        <p class="rijal-books__about">
+            <a th:href="${arPrefix} + '/narrator/n000488/zurarah-ibn-ayan'"
+               th:text="#{rijal.page.example}">See Zurārah ibn Aʿyan's page</a>
+        </p>
+    </section>
+
+    <th:block th:if="${!#strings.isEmpty(query)}">
+        <h1 class="hub-group__label">
+            <span th:if="${total > 0}"
+                  th:text="#{narrators.count(${#numbers.formatInteger(total, 0, 'COMMA')})}">12 narrators</span>
+            <span th:if="${total == 0}" th:text="#{narrators.none}">No narrator of that name</span>
+        </h1>
+
+        <!--/* The entry count is the honest ranking signal and it is shown, not hidden: a man
+             with eleven entries is written about, one with a single chain mention is a name. */-->
+        <div class="hub-grid narrator-results" th:if="${total > 0}">
+            <!--/* A search for one name answers with the whole family: Zurara b. A'yan, his
+                 five sons, and As'ad b. Zurara who stood with the Prophet a century and a
+                 half earlier. Under their names they are twenty copies of one card, so the
+                 card has to say which is which. The era he transmitted in, the year he died
+                 and where he lived are what tell them apart, and the books' verdict on him is
+                 what a reader came to find. `found['x']` and not `found.x`: this is a map,
+                 and asking a map for a key it lacks throws rather than reading as null. */-->
+            <a class="hub-card narrator-result" th:each="found : ${results}"
+               th:with="life=${found['life']},
+                        standing=${found['standing']},
+                        eras=${found['life'] == null ? null
+                              : (#locale.language == 'ar' ? found['life']['imams_ar']
+                                                          : found['life']['imams'])},
+                        where=${found['life'] == null ? null
+                               : (#locale.language == 'ar' ? found['life']['city_ar']
+                                                           : found['life']['city'])},
+                        whereSaid=${found['life'] == null ? null
+                                   : (#locale.language == 'ar' ? found['life']['city_reported_ar']
+                                                               : found['life']['city_reported'])},
+                        died=${found['life'] == null ? null : found['life']['died']},
+                        diedSaid=${found['life'] == null ? null : found['life']['died_reported']}"
+               th:href="${arPrefix} + '/narrator/' + ${found.person_id}
+                        + (${found.slug} != null and !${#strings.isEmpty(found.slug)} ? '/' + ${found.slug} : '')">
+                <div class="narrator-result__name" dir="rtl" lang="ar"
+                     th:text="${found.display_ar}">اسم الراوي</div>
+                <!--/* Not on an Arabic page; see narrator.html. */-->
+                <div class="narrator-result__name-en"
+                     th:if="${found.display_en != null and #locale.language != 'ar'}"
+                     th:text="${found.display_en}">Transliterated</div>
+                <!--/* The name that answered, where it is not the one above it. */-->
+                <div class="narrator-result__matched" th:if="${found['matched'] != null}"
+                     th:with="name=${#locale.language == 'ar' ? (found['matched']['ar'] ?: found['matched']['en'])
+                                                              : (found['matched']['en'] ?: found['matched']['ar'])},
+                              kind=${found['matched']['kind']}"
+                     th:text="${kind == 'conjecture'} ? #{js.matched.conjecture(${name})}
+                              : (${kind == 'variant'} ? #{js.matched.variant(${name})}
+                              : (${kind == 'title'} ? #{js.matched.title(${name})} : #{js.matched.name(${name})}))">Also named al-Bazanti</div>
+                <!--/* A city or a year a record states but cannot show a passage for is
+                     carried in its own field and printed faintly. «No book says where he
+                     lived» and «a book says it and we will not vouch for it» are different
+                     answers, and the second was being shown as the first. */-->
+                <div class="narrator-result__life"
+                     th:if="${!#lists.isEmpty(eras) or died != null or where != null
+                             or diedSaid != null or whereSaid != null}">
+                    <span class="narrator-result__era" th:if="${!#lists.isEmpty(eras)}"
+                          th:text="${#strings.listJoin(eras, ' · ')}">al-Bāqir · al-Ṣādiq</span>
+                    <span class="narrator-result__died" th:if="${died != null}"
+                          th:text="#{narrators.died(${@localeDigits.of(died)})}">d. 150</span>
+                    <span class="narrator-result__died narrator-result__said"
+                          th:if="${died == null and diedSaid != null}"
+                          th:title="#{narrators.reported}"
+                          th:text="#{narrators.died(${@localeDigits.of(diedSaid)})}">d. 150</span>
+                    <span class="narrator-result__where" th:if="${where != null}"
+                          th:text="${where}">Kufa</span>
+                    <span class="narrator-result__where narrator-result__said"
+                          th:if="${where == null and whereSaid != null}"
+                          th:title="#{narrators.reported}"
+                          th:text="${whereSaid}">Kufa</span>
+                </div>
+                <div class="hub-card__meta">
+                    <span th:text="${@counts.of(found.entry_count, 'narrators.entries')}">5 entries</span>
+                    <span th:if="${!#lists.isEmpty(found.books)}"
+                          th:text="${@counts.of(#lists.size(found.books), 'narrators.books')}">4 books</span>
+                </div>
+            </a>
+        </div>
+
+        <p class="text-muted" th:if="${total == 0}" th:text="#{narrators.noneBody}">
+            No narrator of that name holds an entry in these eight books.
+        </p>
+
+        <nav class="hub-pager" th:if="${page > 1 or hasMore}"
+             th:attr="aria-label=#{narrators.resultsLabel}">
+            <a class="hub-pager__link hub-pager__link--prev" th:if="${page > 1}" th:href="${prevUrl}">
+                <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                <span class="hub-pager__meta"><span class="hub-pager__title"
+                      th:text="#{narrator.pager.previous}">Previous</span></span>
+            </a>
+            <a class="hub-pager__link hub-pager__link--next" th:if="${hasMore}" th:href="${nextUrl}">
+                <span class="hub-pager__meta"><span class="hub-pager__title"
+                      th:text="#{narrators.more}">More narrators</span></span>
+                <i class="fa fa-arrow-right" aria-hidden="true"></i>
+            </a>
+        </nav>
+    </th:block>
+</main>
+
+<script src="/js/narrator-drawer.js" th:src="@{/js/narrator-drawer.js}" defer></script>
+<footer th:replace="~{fragments/site :: sitefooter}"></footer>
+<th:block th:replace="~{fragments/site :: analytics}"></th:block>
+</body>
+</html>

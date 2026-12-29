@@ -1,0 +1,384 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  The hadith card, rendered by the server.
+
+  This is the same card the search results paint, and it deliberately reuses the same
+  class names — .hadith-card, .hadith-sidecar, .hadith-details, .hadith-english,
+  .hadith-arabic and the rest. That is the sync contract: the two renderers share one
+  stylesheet, so any change to how a card looks reaches both without anyone remembering
+  to. Only the markup skeleton is duplicated, and HadithCardParityTest fails if the two
+  drift apart structurally.
+
+  What is deliberately not here: the sidecar's Related and Tafsir panels lazy-load over
+  XHR and hold per-card state, so on a server-rendered page the rail links to the
+  narration's own page, which has that material in full.
+*/-->
+<article th:fragment="card(narration, ordinal)" class="hadith-card hadith-card--metadata hadith-card--static"
+         th:id="'hadith-' + ${narration.id}"
+         th:attr="data-hadith-id=${narration.id}">
+    <script type="application/json" class="hub-card-data" th:utext="${narration.copyJson}">{}</script>
+    <!--/* In a list the number is the way to the narration's own page, for a reader and for a
+         crawler: it is the only link there. On that page itself (ownPage) it is a label. */-->
+    <div class="hadith-card__result-num" th:if="${ownPage == true and ordinal != null}">
+        <span th:text="#{common.hadith}">Hadith</span>
+        <span th:text="${#numbers.formatInteger(ordinal, 0)}">1</span>
+    </div>
+    <a class="hadith-card__result-num hadith-card__result-num--link" th:unless="${ownPage}"
+       th:href="${narration.url}" title="Open this narration" th:title="#{card.open}">
+        <span><th:block th:text="#{common.hadith}">Hadith</th:block>
+            <th:block th:if="${ordinal != null}" th:text="${#numbers.formatInteger(ordinal, 0)}">1</th:block></span>
+    </a>
+    <!--/* On the card's top edge, right corner, opposite the number: it labels the whole
+         narration's English. Not on the Arabic site, which shows no translation. */-->
+    <span class="ai-chip ai-chip--corner" th:if="${narration['aiGenerated'] == true and isArabic != true}" th:text="#{card.ai}">AI Translation</span>
+    <!--/* The same corner, for a publisher's text we have changed: publisher-edits.js marks the
+         changes in the hadith while a reader points at it. */-->
+    <button type="button" class="ai-chip ai-chip--corner edit-chip" th:if="${narration['edits'] != null}"
+            th:attr="data-edits=${narration['edits']},aria-label=#{js.publisherEdits.open}"
+            aria-expanded="false" th:text="#{card.edited}">Edited</button>
+
+    <!--/* .card-body carries the three-column grid (sidecar | resizer | main) and the
+         .row inside it is display:contents, so both wrappers are load-bearing. */-->
+    <div class="card-body">
+    <div class="row g-4 hadith-card__layout">
+        <aside class="hadith-sidecar hadith-card__meta">
+            <div class="hadith-sidecar__rail" role="tablist" aria-label="Hadith context panels" th:aria-label="#{sidecar.aria}">
+                <button type="button" class="hadith-sidecar__rail-btn is-active"
+                        data-hub-panel="metadata" aria-selected="true">
+                    <span class="hadith-sidecar__rail-indicator" aria-hidden="true"></span>
+                    <span class="hadith-sidecar__rail-label" th:text="#{sidecar.details}">DETAILS</span>
+                    <span class="hadith-sidecar__rail-icon"><i class="fa fa-info-circle" aria-hidden="true"></i></span>
+                </button>
+                <!--/* The chain as a chain: every link of the isnād in order, and whose it
+                     is. What the books say of him is on his page, in Tarājim. Second in the rail because a reader judging
+                     a narration reaches for its men straight after its details. Omitted for
+                     a narration the resolver has not read an isnād out of. */-->
+                <button type="button" class="hadith-sidecar__rail-btn" data-hub-panel="rijal"
+                        th:if="${!#lists.isEmpty(narration.chain)}"
+                        aria-selected="false" title="The men of the chain" th:title="#{rijal.title}">
+                    <span class="hadith-sidecar__rail-indicator" aria-hidden="true"></span>
+                    <span class="hadith-sidecar__rail-label" th:text="#{sidecar.rijal}">RIJAL</span>
+                    <span class="hadith-sidecar__rail-icon"><i class="fa fa-link" aria-hidden="true"></i></span>
+                    <span class="hadith-sidecar__rail-badge"
+                          th:text="${@localeDigits.of(narration.chainNamed)}">0</span>
+                </button>
+                <!--/* Related and Tafsir, like the chain, only where there is something in them. */-->
+                <button type="button" class="hadith-sidecar__rail-btn" data-hub-panel="similar"
+                        th:if="${narration.similarCount > 0}"
+                        aria-selected="false" title="Similar narrations" th:title="#{sidecar.related}">
+                    <span class="hadith-sidecar__rail-indicator" aria-hidden="true"></span>
+                    <span class="hadith-sidecar__rail-label" th:text="#{sidecar.related}">RELATED</span>
+                    <span class="hadith-sidecar__rail-icon"><i class="fa fa-clone" aria-hidden="true"></i></span>
+                    <span class="hadith-sidecar__rail-badge"
+                          th:text="${narration.similarCount}">0</span>
+                </button>
+                <!--/* Offered in both languages since the v2 links (2026-11): every link has
+                     an Arabic reason, and each site shows only tafsir in its own language. */-->
+                <button type="button" class="hadith-sidecar__rail-btn" data-hub-panel="quran"
+                        th:if="${narration.quranCount > 0}"
+                        aria-selected="false" title="Quranic insights" th:title="#{card.quranicInsights}">
+                    <span class="hadith-sidecar__rail-indicator" aria-hidden="true"></span>
+                    <span class="hadith-sidecar__rail-label" th:text="#{sidecar.tafsir}">TAFSIR</span>
+                    <span class="hadith-sidecar__rail-icon"><i class="fa fa-book" aria-hidden="true"></i></span>
+                    <span class="hadith-sidecar__rail-badge"
+                          th:text="${narration.quranCount}">0</span>
+                </button>
+            </div>
+
+            <div class="hadith-sidecar__panel is-metadata" data-hub-panel-host>
+                <div class="hadith-sidecar__panel-body" data-hub-panel-body="metadata">
+                    <div class="hadith-details">
+                        <div class="meta-item" th:each="item : ${narration.metadata}">
+                            <div class="meta-icon"><i th:class="${item.icon}" aria-hidden="true"></i></div>
+                            <div>
+                                <div class="meta-label" th:text="${item.label}">Label</div>
+                                <!--/* Bracket notation, not item.url: SpEL property access on a
+                                     Map throws when the key is absent rather than yielding
+                                     null, and only some metadata rows have a page to link to. */-->
+                                <a class="meta-text link" th:if="${item['url']} != null"
+                                   th:href="${item['url']}" th:text="${item.value}">Value</a>
+                                <div class="meta-text" th:if="${item['url']} == null"
+                                     th:text="${item.value}">Value</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!--/* Related and Tafsir load on demand from the same endpoints the search
+                     card uses; rendering them for every narration up front would put two
+                     more queries per hadith in front of every crawler. */-->
+                <!--/* The chain is drawn here by the server, so a crawler and a reader without
+                     script get every link and the page it leads to. rijal-chain.js adds what
+                     the books say of each man the first time the panel is opened. */-->
+                <div class="hadith-sidecar__panel-body d-none rijal" data-hub-panel-body="rijal"
+                     th:if="${!#lists.isEmpty(narration.chain)}"
+                     th:attr="data-rijal-ids=${narration.chainIds}">
+                    <p class="rijal__summary">
+                        <strong th:text="${@counts.of(#lists.size(narration.chain), 'rijal.summary.links')}">8 links</strong>
+                        <span class="rijal__dot" aria-hidden="true">&middot;</span>
+                        <span th:text="${@counts.of(narration.chainIdentified, 'rijal.summary.identified')}">5 identified</span>
+                        <th:block th:if="${narration.chainImams > 0}">
+                            <span class="rijal__dot" aria-hidden="true">&middot;</span>
+                            <span th:text="${@counts.of(narration.chainImams, 'rijal.summary.imams')}">2 Imams</span>
+                        </th:block>
+                        <th:block th:if="${narration.chainNotFound > 0}">
+                            <span class="rijal__dot" aria-hidden="true">&middot;</span>
+                            <span th:text="${@counts.of(narration.chainNotFound, 'rijal.summary.notFound')}">1 not found</span>
+                        </th:block>
+                        <th:block th:if="${narration.chainSeveral > 0}">
+                            <span class="rijal__dot" aria-hidden="true">&middot;</span>
+                            <span th:text="${@counts.of(narration.chainSeveral, 'rijal.summary.several')}">1 undecided</span>
+                        </th:block>
+                        <th:block th:if="${narration.chainNamedGroups > 0}">
+                            <span class="rijal__dot" aria-hidden="true">&middot;</span>
+                            <span th:text="${@counts.of(narration.chainNamedGroups, 'rijal.summary.namedGroups')}">1 named group</span>
+                        </th:block>
+                        <th:block th:if="${narration.chainGroups > 0}">
+                            <span class="rijal__dot" aria-hidden="true">&middot;</span>
+                            <span th:text="${@counts.of(narration.chainGroups, 'rijal.summary.groups')}">1 unnamed group</span>
+                        </th:block>
+                        <span class="rijal__ends" data-rijal-ends hidden>
+                            <span class="rijal__dot" aria-hidden="true">&middot;</span>
+                            <span data-rijal-ends-text></span>
+                        </span>
+                    </p>
+                    <p class="rijal__status" data-rijal-status role="status" hidden></p>
+                    <ol class="rijal__chain" th:aria-label="#{rijal.aria}" aria-label="The chain of narrators">
+                        <li th:each="link, state : ${narration.chain}"
+                            class="rijal-link"
+                            th:classappend="'rijal-link--' + ${link.kind} + (${link.open} ? ' is-open' : '')"
+                            th:attr="data-rijal-id=${link.person}, style='--i:' + ${state.index}">
+                            <span class="rijal-link__mark" aria-hidden="true"></span>
+                            <div class="rijal-link__card">
+                                <!--/* Bracket notation again: only a link with a man behind it has an href. */-->
+                                <!--/* «chain-name» is what the preview card binds to, and a
+                                     backref points at a narration rather than at a man, so
+                                     it is left off that one. Inside this panel the card is
+                                     suppressed anyway — narrator-preview.js lets a name in
+                                     .rijal__chain through to the page, since the panel has
+                                     already said everything the card would. */-->
+                                <a class="rijal-link__words arabic-text" dir="rtl" lang="ar"
+                                   th:classappend="${link.kind == 'backref'} ? '' : ' chain-name'"
+                                   th:if="${link['href'] != null}" th:href="${link['href']}"
+                                   th:text="${link.words}">words</a>
+                                <span class="rijal-link__words arabic-text" dir="rtl" lang="ar"
+                                      th:if="${link['href'] == null}" th:text="${link.words}">words</span>
+                                <p class="rijal-link__who" data-rijal-who hidden></p>
+                                <p class="rijal-link__life" data-rijal-life hidden></p>
+                                <!--/* Men the resolver found and would not choose between. Each is
+                                     a link to his own page, so the reader can settle it. */-->
+                                <p class="rijal-link__candidates" th:if="${link.kind == 'several'}">
+                                    <span class="rijal-link__candidates-lede"
+                                          th:text="#{rijal.several.lede(${#lists.size(link['candidates'])})}">One of 3 men of this name:</span>
+                                    <a class="rijal-link__candidate arabic-text" dir="rtl" lang="ar"
+                                       th:each="c : ${link['candidates']}"
+                                       th:href="${c['href']}"><span th:text="${c['name']}">name</span><span class="rijal-link__candidate-title"
+                                          th:if="${!#strings.isEmpty(c['title'])}" th:text="${c['title']}">epithet</span></a>
+                                </p>
+                                <p class="rijal-link__note" th:if="${link.kind == 'collective' or link['either'] == true}"
+                                   th:text="${link['either'] == true} ? #{rijal.group.either} : #{rijal.collective}">Not named in the chain</p>
+                                <!--/* «عدة من أصحابنا»: al-Kulaynī said who they are. */-->
+                                <p class="rijal-link__candidates" th:if="${link['members'] != null}">
+                                    <span class="rijal-link__candidates-lede" th:text="#{rijal.group.lede}">Al-Kulaynī said who this group is:</span>
+                                    <th:block th:each="m : ${link['members']}"><a class="rijal-link__candidate"
+                                       th:if="${!#strings.isEmpty(m['href'])}" th:href="${m['href']}" th:text="${m['name']}">name</a><span
+                                       class="rijal-link__member" th:if="${#strings.isEmpty(m['href'])}" th:text="${m['name']}">name</span></th:block>
+                                </p>
+                                <!--/* A step that points at another narration rather than at
+                                     a man. The note names it and links to it, because
+                                     «by this chain» is unreadable without the chain. */-->
+                                <p class="rijal-link__note" th:if="${link.kind == 'backref'}">
+                                    <span th:if="${link['quotedFrom'] != null}">
+                                        <span th:text="#{rijal.backref.quoted}">Points back inside the book this is quoted from:</span>
+                                        <bdi lang="ar" th:text="${link['quotedFrom']}">الكافي</bdi>
+                                    </span>
+                                    <span th:if="${link['href'] == null and link['quotedFrom'] == null}" th:text="#{rijal.backref.unknown}">The chain of the narration before this one</span>
+                                    <a th:if="${link['href'] != null}" th:href="${link['href']}"
+                                       th:text="#{rijal.backref(${link['number']})}">The chain of narration 592</a>
+                                </p>
+                            </div>
+                        </li>
+                    </ol>
+                    <!--/* The Imam the report rests on, where the isnād did not name him and
+                         the narration does. Below the chain rather than inside it: he is
+                         not a step, and the counts above count steps. */-->
+                    <p class="rijal__in-body" th:if="${narration['chainEndsInBody'] != null}">
+                        <span class="rijal__in-body-lede" th:text="#{rijal.inBody.lede}">Reported from</span>
+                        <a class="rijal__in-body-name"
+                           th:href="${narration['chainEndsInBody']['href']}"
+                           th:text="${narration['chainEndsInBody']['words']}">Ja'far al-Sadiq</a>
+                        <span class="rijal__in-body-note" th:text="#{rijal.inBody.note}">named in the narration, not in the chain</span>
+                    </p>
+                </div>
+                <div class="hadith-sidecar__panel-body d-none" data-hub-panel-body="similar"></div>
+                <div class="hadith-sidecar__panel-body d-none" data-hub-panel-body="quran"></div>
+            </div>
+        </aside>
+
+        <!--/* The grid's middle column. Draggable on the search page; inert here. */-->
+        <div class="hadith-card__resizer" role="separator" aria-orientation="vertical"></div>
+
+        <section class="hadith-card__main">
+            <div class="hadith-content sidecar-active--metadata">
+                <div class="hadith-card__ornament" aria-hidden="true">
+                    <span class="hadith-card__ornament-line"></span>
+                    <span class="hadith-card__ornament-mark">&#1758;</span>
+                    <span class="hadith-card__ornament-line"></span>
+                </div>
+
+                <p class="hadith-kind-note" th:if="${narration['notANarration'] == true}"
+                   th:utext="#{card.mashyakha}">Not a narration: an entry of al-Ṣadūq's mashyakha.</p>
+
+                <div class="hadith-reading-scroll">
+                    <div class="row g-4 hadith-reading-row">
+                        <!--/* The Arabic site is read by people who read Arabic; showing the
+                             translation beside the matn there halves the width of the text
+                             they came for and says the Arabic is the gloss. */-->
+                        <div class="col-12 col-lg-6" th:unless="${isArabic}">
+                            <div class="hadith-text-block hadith-text-block--primary">
+                                <div class="hadith-chain"
+                                     th:if="${!#strings.isEmpty(narration.englishChain)}"
+                                     th:utext="${narration.englishChain}" th:text="#{card.chain}">Chain</div>
+                                <div class="hadith-english" th:utext="${narration.english}" th:text="#{lang.english}">English</div>
+                            </div>
+                        </div>
+                        <div th:class="${isArabic} ? 'col-12' : 'col-12 col-lg-6'" class="col-12 col-lg-6">
+                            <div class="hadith-text-block hadith-text-block--primary hadith-text-block--arabic">
+                                <div class="hadith-chain hadith-chain--arabic arabic-text"
+                                     th:if="${!#strings.isEmpty(narration.arabicChain)}"
+                                     th:utext="${narration.arabicChain}" th:text="#{card.chain}">Chain</div>
+                                <div class="hadith-arabic arabic-text" th:utext="${narration.arabic}" th:text="#{lang.arabic}">Arabic</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!--/* The signed-in reader's own note, shown once the button in the row below opens it. Always empty
+                     here: my-notes.js fills it in the browser, so nobody's private text is ever
+                     in a page the server sends. */-->
+                <div class="my-note" th:attr="data-my-note=${narration.id}"></div>
+
+                <!--/* Where the selected Related narration or Quranic verse is read. The
+                     sidecar list is a chooser; on the search card the chosen item opens
+                     out here in the main column, and cramming it into the narrow sidecar
+                     instead was the whole reason these panels looked broken. */-->
+                <div class="hadith-inline-context hadith-inline-context--similar d-none"
+                     data-hub-inline="similar"></div>
+                <div class="hadith-inline-context hadith-inline-context--quran d-none"
+                     data-hub-inline="quran"></div>
+
+                <div class="hadith-notes mt-3" th:if="${!#strings.isEmpty(narration.notes)}">
+                    <div class="hadith-notes__head">
+                        <span class="hadith-notes__label" th:text="#{sidecar.notes}">Footnotes</span>
+                    </div>
+                    <!--/* th:utext only. It carried a th:text as well, and two text attributes on one
+                         element is what truncated a response mid-render earlier in this project;
+                         it was harmless only because no narration had a note to print. */-->
+                    <div class="hadith-notes__body" th:utext="${narration.notes}">Notes</div>
+                </div>
+
+                <div class="hadith-card__footer">
+                    <div class="topic-tag-pills hadith-card__tags"
+                         th:if="${!#lists.isEmpty(narration.tags)}">
+                        <span class="topic-tag-pills__label" th:text="#{sidecar.tags}">Tags</span>
+                        <!--/* The chapter, with this topic picked from the fragment. */-->
+                        <a class="topic-pill" rel="nofollow" th:each="tag : ${narration.tags}"
+                           th:href="${tag.url}" th:text="${tag.label}">tag</a>
+                    </div>
+
+                    <!--/* The same actions the search card offers, minus removing from a
+                         collection, which is only meaningful in collection view. Editing
+                         is here too, hidden until /v1/auth/me says the reader may edit;
+                         it links to the standalone /edit page rather than the search
+                         app's modal. The dropdowns are driven by hub-pages.js rather than
+                         Bootstrap's JS, so these pages do not pull the bundle in. */-->
+                    <div class="d-flex flex-wrap gap-2 hadith-header-actions hadith-card__actions">
+                        <div class="dropdown hadith-copy-dropdown hub-menu">
+                            <button class="icon-action icon-action--copy hadith-copy-trigger"
+                                    type="button" data-hub-menu-trigger
+                                    aria-expanded="false"
+                                    aria-label="Copy hadith text" th:aria-label="#{card.copy}" title="Copy hadith text" th:title="#{card.copy}">
+                                <i class="fa fa-copy" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end hadith-copy-menu" data-hub-menu>
+                                <li>
+                                    <button class="dropdown-item" type="button"
+                                            th:attr="data-copy-target=${narration.id}" data-copy-field="english"
+                                            th:text="#{card.copyEnglish}">Copy English</button>
+                                </li>
+                                <li>
+                                    <button class="dropdown-item" type="button"
+                                            th:attr="data-copy-target=${narration.id}" data-copy-field="arabic"
+                                            th:text="#{card.copyArabic}">Copy Arabic</button>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <button class="icon-action icon-action--save" type="button" data-requires-auth
+                                th:attr="data-save-hadith=${narration.id}, data-save-label=${narration.label}"
+                                aria-label="Save hadith" th:aria-label="#{card.save}" title="Save to collection" th:title="#{card.saveToCollection}">
+                            <i class="fa fa-bookmark" aria-hidden="true"></i>
+                        </button>
+
+                        <!--/* No href here on purpose. robots.txt disallows /edit, so a
+                             server-rendered link to it puts a crawlable pointer at a
+                             blocked path on all 32,519 narration pages and every chapter
+                             page, which is how a URL ends up "indexed, though blocked by
+                             robots.txt". hub-pages.js sets the href when it reveals the
+                             pencil, and only for readers the server names as editors. */-->
+                        <a class="icon-action icon-action--edit d-none"
+                           th:attr="data-edit-hadith=${narration.id}"
+                           role="button" rel="nofollow"
+                           aria-label="Edit hadith" th:aria-label="#{card.edit}" title="Edit hadith" th:title="#{card.edit}">
+                            <i class="fa fa-pencil" aria-hidden="true"></i>
+                        </a>
+
+                        <a class="icon-action icon-action--report" target="_blank" rel="noopener noreferrer"
+                           th:href="(${arPrefix} ?: '') + ${narration.reportHref}"
+                           aria-label="Report hadith" th:aria-label="#{card.report}" title="Report" th:title="#{card.reportShort}">
+                            <i class="fa fa-flag" aria-hidden="true"></i>
+                        </a>
+
+                        <div class="dropdown hadith-share-dropdown hub-menu">
+                            <button class="icon-action icon-action--share hadith-share-trigger"
+                                    type="button" data-hub-menu-trigger
+                                    aria-expanded="false"
+                                    aria-label="Share hadith" th:aria-label="#{card.share}" title="Share" th:title="#{card.share}">
+                                <i class="fa fa-share-from-square" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end hadith-copy-menu" data-hub-menu>
+                                <li>
+                                    <button class="dropdown-item" type="button"
+                                            th:attr="data-copy-url=${narration.shareUrl}"
+                                            th:text="#{card.copyLink}">Copy link</button>
+                                </li>
+                                <!--/* One entry, not two: the dialog behind it shows the card
+                                     and lets you switch theme there, where you can see what
+                                     the choice does. Light exists because MailPoet templates
+                                     are white and a navy block reads as a foreign object
+                                     dropped into one. */-->
+                                <li>
+                                    <button class="dropdown-item" type="button"
+                                            th:attr="data-share-card=${narration.id},
+                                                     data-share-card-label=${narration.label}"
+                                            th:text="#{card.shareImage}">Share as image</button>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!--/* For everybody: signed out, it says what an account is for (sign-in-prompt.js). Its
+                             state is my-notes.js's to set. The chip shows until the date in that file. */-->
+                        <button type="button" class="icon-action icon-action--note note-toggle" th:attr="data-note-toggle=${narration.id}"
+                                aria-expanded="false" aria-label="My note" th:aria-label="#{note.mine}"
+                                title="My note" th:title="#{note.mine}">
+                            <i class="fa fa-feather-pointed" aria-hidden="true"></i>
+                            <span class="note-toggle__new" th:text="#{note.new}">New</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    </div>
+</article>
+</html>

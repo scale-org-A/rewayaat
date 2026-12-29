@@ -1,0 +1,553 @@
+<!doctype html>
+<html th:lang="${htmlLang} ?: 'en'" th:dir="${htmlDir} ?: 'ltr'" lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${seoTitle}">Updates — The Hadith Database</title>
+    <meta name="description" th:content="${seoDescription}" content="What is new in The Hadith Database."/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+    <link rel="canonical" th:href="${canonicalUrl}" href="https://rewayaat.info/updates.html"/>
+    <th:block th:if="${hreflangAlternates != null}">
+        <link th:each="alt : ${hreflangAlternates}" rel="alternate"
+              th:hreflang="${alt.key}" th:href="${alt.value}"/>
+    </th:block>
+    <meta property="og:type" content="website"/>
+    <meta property="og:site_name" content="Rewayaat — Shia Hadith Database"/>
+    <meta property="og:title" th:content="${seoTitle}" content="Updates"/>
+    <meta property="og:description" th:content="${seoDescription}" content="What is new in The Hadith Database."/>
+    <meta property="og:url" th:content="${canonicalUrl}" content="https://rewayaat.info/updates.html"/>
+    <meta property="og:image" content="https://rewayaat.info/img/share-card.png"/>
+    <meta property="og:image:width" content="1200"/>
+    <meta property="og:image:height" content="630"/>
+    <meta property="og:image:alt" content="Rewayaat — a searchable database of Shia hadith in Arabic and English"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:title" th:content="${seoTitle}" content="Updates"/>
+    <meta name="twitter:description" th:content="${seoDescription}" content="What is new in The Hadith Database."/>
+    <meta name="twitter:image" content="https://rewayaat.info/img/share-card.png"/>
+    <meta name="twitter:image:alt" content="Rewayaat — a searchable database of Shia hadith in Arabic and English"/>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link th:if="${isArabic}" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet"/>
+    <link th:unless="${isArabic}" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap"
+          rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+          crossorigin="anonymous" referrerpolicy="no-referrer"/>
+    <link href="/css/manuscript.css?v=1002" rel="stylesheet" th:href="@{/css/manuscript.css?v=1002}"/>
+    <!--/* These two heads are hand-rolled rather than the sitehead fragment, and they
+         were loading manuscript.css alone. Both carry the site nav, whose
+         marked-up placeholder is styled here, and the hadith page carries the
+         rijāl panel and the narrator card as well: without this the placeholder
+         laid itself out as a static flex child and printed over the search
+         button. */-->
+    <link href="/css/narrator-cards.css" rel="stylesheet" th:href="@{/css/narrator-cards.css}"/>
+    <style>
+        body { background: #f6f8fc; }
+        .updates-page { max-width: 760px; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+        .updates-page__title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700; color: #0b1728; margin-bottom: 0.25rem; }
+        .updates-page__subtitle { font-size: 0.95rem; color: #46566a; margin-bottom: 2.5rem; }
+        /* Logical, not left/right. The rail, the dots and the highlight bullets were
+           pinned with physical properties, so the Arabic page drew its timeline down the
+           left margin with the bullets on the wrong side of their own text - a
+           left-to-right page wearing right-to-left prose. */
+        .updates-timeline { position: relative; padding-inline-start: 2rem; }
+        .updates-timeline::before { content: ""; position: absolute; inset-inline-start: 7px; top: 1.9rem; bottom: 1.5rem; width: 2px; background: linear-gradient(180deg, #d5aa4d, rgba(26,58,107,0.18)); border-radius: 1px; }
+        /* Each release is its own card rather than a run of paragraphs down a rail. Twelve
+           entries of plain text on one tinted page ran together — the eye had to find where
+           one ended and the next began, and the rail alone was not enough of a boundary. A
+           white surface on the tinted page does that work by itself, and the date now sits
+           in a chip so the newest release announces itself at a glance. */
+        .update-entry { position: relative; margin-bottom: 1.6rem; background: #fff;
+            border: 1px solid rgba(11,23,40,0.10); border-radius: 14px;
+            padding: 1.35rem 1.5rem 1.5rem;
+            box-shadow: 0 1px 2px rgba(11,23,40,0.05), 0 6px 20px rgba(11,23,40,0.07); }
+        .update-entry:last-child { margin-bottom: 0; }
+        /* The newest one carries the weight: a gold edge and a deeper lift. */
+        .update-entry:first-child { border-color: rgba(213,170,77,0.55);
+            box-shadow: 0 1px 2px rgba(11,23,40,0.06), 0 10px 28px rgba(11,23,40,0.11); }
+        /* The dot sits on the rail, which is now outside the card: the 2rem gutter less the
+           card's own border, so it keeps its place whatever padding the card takes. */
+        .update-entry__dot { position: absolute; inset-inline-start: calc(-2rem - 1px); top: 1.5rem; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2.5px solid #d5aa4d; z-index: 1; }
+        .update-entry:first-child .update-entry__dot { background: #d5aa4d; box-shadow: 0 0 0 4px rgba(213,170,77,0.18); }
+        .update-entry__date { display: inline-block; font-family: 'Manrope', sans-serif; font-size: 0.68rem; font-weight: 700; color: #8a6420; background: rgba(213,170,77,0.16); border-radius: 999px; padding: 0.22rem 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.55rem; }
+        .update-entry:first-child .update-entry__date { color: #4a3208; background: rgba(213,170,77,0.34); }
+        .update-entry__title { font-family: 'Literata', serif; font-size: 1.42rem; font-weight: 700; color: #08121f; line-height: 1.25; margin-bottom: 0.45rem; }
+        .update-entry__summary { font-size: 0.95rem; color: #2a3847; line-height: 1.65; margin-bottom: 0.8rem; }
+        .update-entry__highlights { list-style: none; padding: 0; margin: 0; border-top: 1px solid rgba(11,23,40,0.07); padding-top: 0.7rem; }
+        .update-entry__highlights li { font-size: 0.875rem; color: #35465a; line-height: 1.55; padding-block: 0.28rem; padding-inline: 1.1rem 0; position: relative; }
+        .update-entry__highlights li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.72rem; width: 5px; height: 5px; border-radius: 50%; background: #d5aa4d; }
+        /* Capped rather than full width: the walkthrough is 4:3, and a 4:3 video allowed to
+           fill this column becomes taller than the screen on a phone. */
+        .update-entry__video { margin-top: 1rem; max-width: 520px; width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid rgba(26,58,107,0.16); background: #0b1728; box-shadow: 0 2px 10px rgba(11,23,40,0.10); }
+        .update-entry__video iframe { display: block; width: 100%; height: 100%; border: 0; }
+        @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+        .update-entry__cta { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.9rem 0 0.2rem; }
+        .update-entry__cta a { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1.05rem; border-radius: 999px; font-size: 0.9rem; font-weight: 600; text-decoration: none; background: #0b1728; color: #fff; border: 1px solid #0b1728; box-shadow: 0 2px 8px rgba(11,23,40,0.14); }
+        .update-entry__cta a:hover { background: #1a3a6b; border-color: #1a3a6b; color: #fff; }
+        .update-entry__cta a i { color: #d5aa4d; }
+        .update-entry__why { margin: 1.1rem 0 1.2rem; }
+        .why__title { font-family: 'Literata', serif; font-size: 1.1rem; font-weight: 600; color: #0b1728; margin: 0 0 0.65rem; }
+        .why__intro { font-size: 0.92rem; color: #3a4a5c; line-height: 1.6; margin: 0 0 0.9rem; }
+        .why__image { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 2px 12px rgba(11,23,40,0.14); margin-bottom: 0.9rem; }
+        .why__points { padding-inline-start: 1.1rem; margin: 0; }
+        .why__points li { font-size: 0.9rem; color: #3a4a5c; line-height: 1.55; padding: 0.25rem 0; }
+        .why__points strong { color: #0b1728; }
+        .why__source { font-size: 0.78rem; color: #6a7a8a; margin: 0.55rem 0 0; font-style: italic; }
+        .update-entry__guides { margin-top: 1.1rem; }
+        /* Clear the sticky nav when arriving on #connector or one of its guides. */
+        .update-entry, .guide { scroll-margin-top: 5rem; }
+
+        /* The permalink beside a heading. Quiet until the heading is under the pointer,
+           because eleven link glyphs down the page would read as decoration; always
+           there for the keyboard, and always visible where there is no pointer to
+           hover with. */
+        .update-permalink { position: relative; display: inline-flex; align-items: center;
+            margin-inline-start: 0.45rem; font-size: 0.72em; color: #9aa7b6;
+            text-decoration: none; opacity: 0; transition: opacity 120ms ease, color 120ms ease; }
+        .update-entry__title:hover .update-permalink,
+        .guide__title:hover .update-permalink,
+        .update-permalink:focus-visible { opacity: 1; }
+        .update-permalink:hover { color: #1a3a6b; }
+        .update-permalink:focus-visible { outline: 2px solid #d5aa4d; outline-offset: 3px; border-radius: 4px; }
+        @media (hover: none) { .update-permalink { opacity: 0.5; } }
+        /* The confirmation. Drawn from an attribute rather than written here, so it is
+           in the reader's language; the bubble sits above the glyph so it never pushes
+           the heading around. */
+        .update-permalink.is-copied { opacity: 1; color: #1a3a6b; }
+        .update-permalink.is-copied::after { content: attr(data-copied); position: absolute;
+            bottom: calc(100% + 0.4rem); inset-inline-start: 50%; transform: translateX(-50%);
+            white-space: nowrap; font-family: 'Manrope', sans-serif; font-size: 0.68rem;
+            font-weight: 600; letter-spacing: 0.02em; color: #fff; background: #0b1728;
+            padding: 0.22rem 0.5rem; border-radius: 6px; pointer-events: none; }
+        .connector-url { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.75rem; padding: 0.65rem 0.8rem; border: 1px solid rgba(26,58,107,0.16); border-radius: 10px; background: #fff; }
+        .connector-url__label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5a6a7a; }
+        .connector-url code { flex: 1 1 14rem; font-size: 0.88rem; color: #0b1728; word-break: break-all; }
+        .connector-url__copy { border: 1px solid rgba(26,58,107,0.25); background: #f6f8fc; color: #1a3a6b; font-size: 0.8rem; font-weight: 600; border-radius: 7px; padding: 0.3rem 0.75rem; }
+        .connector-url__copy:hover { background: #eaf0fa; }
+        .guide { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(26,58,107,0.10); }
+        .guide__title { font-family: 'Literata', serif; font-size: 1.1rem; font-weight: 600; color: #0b1728; margin: 0 0 0.5rem; }
+        .guide__steps { padding-inline-start: 1.25rem; margin: 0 0 0.5rem; }
+        .guide__steps li { font-size: 0.9rem; color: #3a4a5c; line-height: 1.55; padding: 0.15rem 0; }
+        .guide__note { font-size: 0.82rem; color: #5a6a7a; margin: 0 0 0.85rem; }
+        .guide__video { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid rgba(26,58,107,0.16); background: #0b1728; box-shadow: 0 2px 10px rgba(11,23,40,0.10); }
+        .updates-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; color: #3a5a8a; text-decoration: none; margin-bottom: 2rem; }
+        .updates-back:hover { color: #0b1728; text-decoration: underline; }
+    </style>
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css" rel="stylesheet"/>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top site-nav">
+    <div class="container">
+        <div class="navbar-top w-100 d-flex align-items-center flex-wrap gap-3">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="/"
+               th:href="@{${arPrefix} ?: '' } + '/'">
+                <img th:if="${academyHost}" src="/img/Alilogov2-transparent.png"
+                     th:src="${isArabic} ? @{/img/Alilogov2-ar-transparent.png} : @{/img/Alilogov2-transparent.png}"
+                     class="brand-logo--full brand-logo--full-v2 d-none d-md-block"
+                     alt="ALI Logo" th:alt="#{footer.academyFull}"/>
+                <img th:if="${academyHost}" src="/img/ali_icon.png" class="brand-logo--icon d-md-none" alt="ALI"/>
+                <img th:unless="${academyHost}" src="/img/hdb-emblem.webp"
+                     th:src="@{/img/hdb-emblem.webp}" class="brand-logo--emblem"
+                     width="300" height="304" alt="The Hadith Database" th:alt="#{site.name}"/>
+            </a>
+            <div th:replace="~{fragments/site :: navlinks('updates')}"></div>
+            <div th:replace="~{fragments/site :: navsearch}"></div>
+            <div class="ms-auto d-flex align-items-center gap-2 top-actions flex-nowrap">
+                <a class="btn btn-dark btn-sm top-action auth-action" id="authSignInBtn" href="/signin.html?mode=login&amp;return=%2Fupdates.html"
+                   th:href="${isArabic}
+                       ? '/ar/signin.html?mode=login&amp;return=%2Far%2Fupdates.html'
+                       : '/signin.html?mode=login&amp;return=%2Fupdates.html'">
+                    <i class="fa fa-right-to-bracket" aria-hidden="true"></i>
+                    <span th:text="#{nav.signin}">Sign In</span>
+                </a>
+                    <!--/* Globe rather than a word: the icon reads the same in both
+                         languages, and last in the row so it sits on the outer edge,
+                         which mirrors on its own. */-->
+                    <div th:replace="~{fragments/site :: navmenu}"></div>
+                    <a th:if="${switchLocalePath != null}" class="top-action lang-toggle"
+                       th:href="@{${switchLocalePath}}"
+                       th:hreflang="${switchLocaleTag}"
+                       th:attr="data-set-locale=${switchLocaleTag}"
+                       th:title="${isArabic} ? #{lang.switchToEnglish} : #{lang.switchToArabic}"
+                       th:aria-label="${isArabic} ? #{lang.switchToEnglish} : #{lang.switchToArabic}">
+                        <i class="fa fa-globe" aria-hidden="true"></i>
+                        <span class="lang-toggle__label"
+                              th:text="${isArabic} ? #{lang.switchToEnglish} : #{lang.switchToArabic}">العربية</span>
+                    </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="updates-page">
+    <a href="/" th:href="@{${arPrefix} ?: '' } + '/'" class="updates-back"><i class="fa fa-arrow-left" aria-hidden="true"></i> <span th:text="#{updates.backToSearch}">Back to search</span></a>
+    <h1 class="updates-page__title" th:text="#{updates.title}">What's New</h1>
+    <p class="updates-page__subtitle" th:text="#{updates.subtitle}">Feature releases, collection expansions, and improvements to the hadith search experience.</p>
+    <div class="updates-timeline" id="updatesTimeline"></div>
+</div>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="site-footer__grid">
+            <div>
+                <div class="site-footer__title" th:text="#{site.name}">Rewayaat</div>
+                <p class="site-footer__text" th:if="${academyHost}">
+                    <span th:text="#{footer.projectOf}">A project of the</span>
+                    <a href="https://academyofislam.com" target="_blank" rel="noopener noreferrer" class="site-footer__link" th:text="#{footer.academyFull}">Academy for Learning Islam</a>
+                    <span th:text="#{footer.blurb}">Search, browse, and study Shi'i narrations in Arabic and English.</span>
+                </p>
+                <p class="site-footer__text" th:unless="${academyHost}" th:text="#{site.footer.textOwn}">Search, browse, and study Shi'i narrations in Arabic and English.</p>
+            </div>
+        </div>
+        <div class="site-footer__bottom">
+            <span th:if="${academyHost}" th:utext="#{footer.rights}">&copy; 2026 Academy for Learning Islam (A.L.I.)</span>
+                    <span th:unless="${academyHost}" th:utext="#{footer.rightsOwn}">&copy; 2026 The Hadith Database</span>
+        </div>
+    </div>
+</footer>
+
+<th:block th:replace="~{fragments/i18n-js :: i18n}"></th:block>
+<script>
+
+        /**
+         * An entry's field in the page's language.
+         *
+         * The entries come from /recent_updates.json, fetched here rather than rendered by
+         * the server, so their prose cannot come from the message bundle. The Arabic
+         * travels in the same file under an _ar suffix - the pattern announcement.json and
+         * book_blurbs.json already use - and each field falls back to English on its own,
+         * so a half-translated entry shows Arabic where it has it.
+         */
+        function pick(entry, field) {
+            var arabic = (window.I18N_LOCALE || 'en') === 'ar';
+            if (arabic && entry && entry[field + '_ar'] !== undefined && entry[field + '_ar'] !== null) {
+                var value = entry[field + '_ar'];
+                if (typeof value !== 'string' || value.length) { return value; }
+            }
+            return entry ? entry[field] : undefined;
+        }
+fetch('/recent_updates.json')
+    .then(function(r) { return r.json(); })
+    .then(function(updates) {
+        var container = document.getElementById('updatesTimeline');
+        updates.forEach(function(u) {
+            // A section rather than a div, and an h2 rather than a styled div below,
+            // because each of these is a thing somebody links to on its own. The
+            // heading is what a screen reader lands on when it follows the link, and
+            // what the outline of the page is made of.
+            var entry = document.createElement('section');
+            entry.className = 'update-entry';
+            if (u.id) {
+                entry.id = u.id;
+            }
+            var dateStr = new Date(u.date).toLocaleDateString((window.I18N_LOCALE === 'ar') ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            var highlights = '';
+            if (pick(u, 'highlights') && pick(u, 'highlights').length) {
+                highlights = '<ul class="update-entry__highlights">' +
+                    pick(u, 'highlights').map(function(h) { return '<li>' + h + '</li>'; }).join('') +
+                    '</ul>';
+            }
+            var video = '';
+            if (u.video) {
+                // muted is not politeness, it is the only way this plays at all: browsers
+                // refuse to autoplay a video with sound, and refuse silently.
+                var src = u.video + (u.video.indexOf('?') === -1 ? '?' : '&') +
+                    'autoplay=1&muted=1&hideEmbedTopBar=true';
+                video =
+                    '<div class="update-entry__video" style="aspect-ratio: ' +
+                    (u.videoAspect || '16 / 9') + '">' +
+                    '<iframe src="' + src + '" title="' +
+                    (pick(u, 'videoTitle') || pick(u, 'title')) + '" frameborder="0" loading="lazy"' +
+                    ' allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>' +
+                    '</div>';
+            }
+            entry.innerHTML =
+                '<div class="update-entry__dot"></div>' +
+                '<div class="update-entry__date">' + dateStr + '</div>' +
+                '<h2 class="update-entry__title">' + pick(u, 'title') +
+                    permalinkHtml(u.id) + '</h2>' +
+                '<div class="update-entry__summary">' + pick(u, 'summary') + '</div>' +
+                ctaHtml(u) +
+                whyHtml(u) +
+                highlights +
+                guidesHtml(u) +
+                video;
+            container.appendChild(entry);
+            entry.querySelectorAll('.guide__video, .why__video').forEach(playWhileVisible);
+            if (u.video) {
+                loopWhileIgnored(entry.querySelector('.update-entry__video iframe'), src,
+                    u.videoSeconds);
+            }
+        });
+        // The timeline is built after load, so by the time an entry exists the browser has
+        // already given up on the #fragment that pointed at it. Finish the job it started.
+        if (location.hash) {
+            var target = document.getElementById(location.hash.slice(1));
+            if (target) {
+                target.scrollIntoView();
+            }
+        }
+    });
+
+/*
+ * The link to one update.
+ *
+ * Every entry has had an address for a while - /updates.html#connector - and the script
+ * already finishes the scroll the browser gives up on, because the timeline is built
+ * after load. What was missing was the visible half: an address nobody can see is an
+ * address nobody sends. This is a link beside the heading that moves the page and puts
+ * the absolute URL on the clipboard in one click.
+ *
+ * An <a> rather than a button, so it is in the tab order, opens in a new tab on
+ * middle-click, and offers "copy link address" in the context menu for anyone whose
+ * browser has no clipboard API. The copied label travels in an attribute because the
+ * bubble is drawn by CSS, which cannot read the message bundle.
+ */
+function permalinkHtml(id) {
+    if (!id) {
+        return '';
+    }
+    var label = t('updates.permalink', 'Copy a link to this update');
+    return '<a class="update-permalink" href="#' + id + '" data-permalink="' + id + '"' +
+        ' data-copied="' + t('updates.linkCopied', 'Link copied') + '"' +
+        ' aria-label="' + label + '" title="' + label + '">' +
+        '<i class="fa fa-link" aria-hidden="true"></i></a>';
+}
+
+document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('.update-permalink');
+    if (!link || !navigator.clipboard) {
+        return;
+    }
+    // Built rather than read back from location: the href handles the navigation, and
+    // reading location.href here would race it and copy the previous fragment.
+    var url = location.origin + location.pathname + location.search +
+        '#' + link.getAttribute('data-permalink');
+    navigator.clipboard.writeText(url).then(function () {
+        link.classList.add('is-copied');
+        setTimeout(function () { link.classList.remove('is-copied'); }, 1700);
+    });
+});
+
+/*
+ * One button per setup guide, straight under the summary: someone who has already decided
+ * should not have to scroll past the argument to reach the instructions. Built from the
+ * guides themselves, so a third client is a JSON edit, not a markup change.
+ */
+function ctaHtml(u) {
+    var linked = (pick(u, 'guides') || []).filter(function (g) { return g.id; });
+    if (!linked.length) {
+        return '';
+    }
+    return '<div class="update-entry__cta">' + linked.map(function (g) {
+        return '<a href="#' + g.id + '"><i class="fa fa-plug" aria-hidden="true"></i>' +
+            g.name + '</a>';
+    }).join('') + '</div>';
+}
+
+/*
+ * The case for what an entry ships, made with measurements rather than adjectives: a
+ * comparison image and the points behind it. Each point should be something that was
+ * checked against the corpus, and the source line says when it was measured - a claim
+ * about what an assistant does on its own goes stale as the assistants change.
+ */
+function whyHtml(u) {
+    var w = pick(u, 'why');
+    if (!w) {
+        return '';
+    }
+    return '<div class="update-entry__why">' +
+        (w.title ? '<h2 class="why__title">' + w.title + '</h2>' : '') +
+        (w.intro ? '<p class="why__intro">' + w.intro + '</p>' : '') +
+        (w.video
+            // Same treatment as the setup walkthroughs: a looping file from the CDN that plays
+            // only while on screen, with a poster chosen to make the point on its own.
+            ? '<video class="why__image why__video" src="' + w.video + '"' +
+              (w.poster ? ' poster="' + w.poster + '"' : '') +
+              (w.videoAspect ? ' style="aspect-ratio: ' + w.videoAspect + '"' : '') +
+              ' muted loop playsinline preload="none" aria-label="' + (w.videoAlt || '') + '"></video>'
+            : w.image
+            ? '<img class="why__image" src="' + w.image + '" alt="' + (w.imageAlt || '') + '"' +
+              (w.imageAspect ? ' style="aspect-ratio: ' + w.imageAspect + '"' : '') +
+              ' loading="lazy">'
+            : '') +
+        (w.points && w.points.length
+            ? '<ul class="why__points">' +
+              w.points.map(function (p) { return '<li>' + p + '</li>'; }).join('') +
+              '</ul>'
+            : '') +
+        (w.source ? '<p class="why__source">' + w.source + '</p>' : '') +
+        '</div>';
+}
+
+/*
+ * Setup guides, for an entry that ships something readers install somewhere else - the
+ * connector, today. Written steps come first and the walkthrough second: the steps are what
+ * someone follows, and the loop is there to show where each control actually is.
+ */
+/** A UI string from the bundle the i18n fragment publishes. */
+function t(key, fallback) {
+    var value = (window.I18N || {})[key];
+    return (typeof value === 'string' && value.length) ? value : fallback;
+}
+
+function guidesHtml(u) {
+    if (!pick(u, 'guides') || !pick(u, 'guides').length) {
+        return '';
+    }
+    // These two are built into a string, so the th:text they used to carry was never
+    // processed: it shipped as a literal attribute and the English fallback showed.
+    var url = u.connectorUrl
+        ? '<div class="connector-url"><span class="connector-url__label">'
+          + t('updates.connectorUrl', 'Connector URL') + '</span>' +
+          '<code>' + u.connectorUrl + '</code>' +
+          '<button type="button" class="connector-url__copy" data-copy="' + u.connectorUrl +
+          '">' + t('updates.copy', 'Copy') + '</button></div>'
+        : '';
+    return '<div class="update-entry__guides">' + url + pick(u, 'guides').map(function (g) {
+        return '<section class="guide"' + (g.id ? ' id="' + g.id + '"' : '') + '>' +
+            '<h3 class="guide__title">' + g.name + permalinkHtml(g.id) + '</h3>' +
+            '<ol class="guide__steps">' +
+            g.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') +
+            '</ol>' +
+            (g.note ? '<p class="guide__note">' + g.note + '</p>' : '') +
+            (g.video
+                ? '<video class="guide__video" src="' + g.video + '"' +
+                  (g.poster ? ' poster="' + g.poster + '"' : '') +
+                  ' style="aspect-ratio: ' + (g.videoAspect || '16 / 9') + '"' +
+                  ' muted loop playsinline preload="none"' +
+                  ' aria-label="' + (g.videoTitle || g.name) + '"></video>'
+                : '') +
+            '</section>';
+    }).join('') + '</div>';
+}
+
+/*
+ * Plays a walkthrough only while it is on screen.
+ *
+ * These come from the CDN as plain files rather than through a player, so unlike the Loom
+ * embed below they loop natively - the loop attribute does it, no remounting. What is left
+ * to decide is when to spend the bandwidth: preload="none" fetches nothing until a video
+ * scrolls into view, and pausing it off screen stops two loops decoding under a page nobody
+ * is looking at.
+ *
+ * A reader who asked for reduced motion gets the poster and the controls instead, and so
+ * does a browser that refuses to autoplay - iOS in Low Power Mode rejects play() silently.
+ */
+function playWhileVisible(video) {
+    // The property, not just the attribute: autoplay policy reads the muted state, and an
+    // attribute set through innerHTML is not something to stake that on.
+    video.muted = true;
+    var reduceMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+        video.controls = true;
+        return;
+    }
+    if (!('IntersectionObserver' in window)) {
+        video.autoplay = true;
+        return;
+    }
+    new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) {
+            video.pause();
+            return;
+        }
+        var playing = video.play();
+        if (playing && playing.catch) {
+            playing.catch(function () {
+                video.controls = true;
+            });
+        }
+    }, { threshold: 0.4 }).observe(video);
+}
+
+document.addEventListener('click', function (e) {
+    var button = e.target.closest && e.target.closest('.connector-url__copy');
+    // Without the clipboard API (an insecure origin, an old browser) the URL is still on
+    // screen to select by hand, which is all the button saves anyone.
+    if (!button || !navigator.clipboard) {
+        return;
+    }
+    // Both labels through the catalogue. They were literals, so the Arabic page's
+    // translated button turned into the English word "Copied" the moment it was used
+    // and stayed English afterwards.
+    navigator.clipboard.writeText(button.getAttribute('data-copy')).then(function () {
+        button.textContent = t('updates.copied', 'Copied');
+        setTimeout(function () {
+            button.textContent = t('updates.copy', 'Copy');
+        }, 1600);
+    });
+});
+
+/*
+ * Restarts the demo when it finishes, until somebody actually watches it.
+ *
+ * Loom has no loop parameter - autoplay, hideEmbedTopBar and a start time are the whole
+ * vocabulary - and the player is cross-origin, so its ended event is not ours to read.
+ * Remounting the iframe is what is left. That is a blunt instrument, so it is aimed
+ * carefully:
+ *
+ *   - only while the video is on screen, so a page left open on another section is not
+ *     silently restarting something nobody can see;
+ *   - only while the tab is visible, for the same reason;
+ *   - and never again once the reader has clicked into the player. Focus moving into the
+ *     iframe is the one interaction a parent page can still observe cross-origin, and
+ *     someone who has pressed pause or scrubbed back does not want the thing reloading
+ *     underneath them.
+ *
+ * The interval is the video's length, carried on the entry, plus a second of slack - there
+ * is no way to ask the player how far along it is.
+ */
+function loopWhileIgnored(frame, src, seconds) {
+    if (!frame) {
+        return;
+    }
+    // Its own length plus a second of slack. There is no way to ask the player how far
+    // along it is, so the entry carries the duration and this trusts it; without one,
+    // a minute is long enough not to cut anything short.
+    var LENGTH_MS = ((seconds || 60) + 1) * 1000;
+    var onScreen = false;
+    var watched = false;
+
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+            onScreen = entries[0].isIntersecting;
+        }, { threshold: 0.4 }).observe(frame);
+    } else {
+        onScreen = true;
+    }
+
+    window.addEventListener('blur', function () {
+        if (document.activeElement === frame) {
+            watched = true;
+        }
+    });
+
+    setInterval(function () {
+        if (watched || !onScreen || document.hidden) {
+            return;
+        }
+        frame.src = src;
+    }, LENGTH_MS);
+}
+</script>
+
+<script src="/js/site-announcement.js" th:src="@{/js/site-announcement.js}"></script>
+<script src="/js/locale-preference.js" th:src="@{/js/locale-preference.js}"></script>
+    <script src="/js/nav-menu.js" th:src="@{/js/nav-menu.js}" defer></script>
+    <script src="/js/support-nudge.js" th:src="@{/js/support-nudge.js}" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js" defer></script>
+    <script src="/js/matched-name.js" th:src="@{/js/matched-name.js}" defer></script>
+    <script src="/js/nav-search.js" th:src="@{/js/nav-search.js}" defer></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3HSRTQD7GM"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-3HSRTQD7GM');
+</script>
+</body>
+</html>

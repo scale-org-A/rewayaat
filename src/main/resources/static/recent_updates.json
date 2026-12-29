@@ -1,0 +1,363 @@
+[
+  {
+    "id": "rijal",
+    "date": "2026-10-18",
+    "title": "Names in a Chain, Resolved to Their Narrators",
+    "summary": "The narrators are a part of the site now: 15,518 men from the rijāl literature, each with what the books say of him in their own words, and a name in an isnād links to its man wherever the books settle who he is.",
+    "highlights": [
+      "Tap a name in a chain and a card opens in place — the book's own word for him, «ثقة» or «كذاب», with the book that says it, when and where he lived, and how much is written about him",
+      "A RIJĀL panel on every narration draws the chain link by link, showing where it is solid and where it is open: a man no book names, or a step the compiler left unnamed",
+      "A page for each narrator: what each book says, whom he narrates from and to, his narrations, and the entries quoted with book, page, entry number and edition",
+      "Where the books disagree the page says so and quotes both; nothing is graded in this site's own voice",
+      "102,192 names in Arabic chains and 87,043 in English are links — 74.9% of the name steps in the 28,103 narrations whose isnād this database reads; where the books do not settle a name, the panel names the men it could be instead of choosing one",
+      "Claude and ChatGPT read the chain too: each narration comes back with its isnād, every step saying whether the name was settled by itself, by the names around it, or by the author's own usage elsewhere — and a narrator's own narrations can be listed by his identifier, not by a name several men share"
+    ],
+    "title_ar": "أسماءُ السند، منسوبةً إلى رواتها",
+    "summary_ar": "صار الرجال جزءًا من الموقع: ١٥٬٥١٨ رجلًا من كتب الرجال، لكلٍّ منهم ما قالته الكتب فيه بألفاظها، والاسمُ في السند يوصل إلى صاحبه حيث تُعيّنه الكتب.",
+    "highlights_ar": [
+      "انقر اسمًا في السند تنفتح بطاقة في مكانها: لفظ الكتاب فيه «ثقة» أو «كذاب»، والكتاب القائل، وزمانه وبلده، ومقدار ما كُتب عنه",
+      "لوحة «الرجال» في كل رواية ترسم السند حلقةً حلقة، وتُظهر مواضع قوّته ومواضع انقطاعه: راوٍ لا ترجمة له، أو حلقة لم يسمِّها المصنِّف",
+      "صفحة لكل راوٍ: مواقف الكتب، ومن يروي عنهم ومن يروون عنه، ورواياته، ونصوص التراجم بالكتاب والصفحة ورقم الترجمة والطبعة",
+      "وحيث تختلف الكتب تقول الصفحة ذلك وتنقل القولين؛ ولا يُحكَم على أحد بصوت الموقع",
+      "١٠٢٬١٩٢ اسمًا في الأسانيد العربية و٨٧٬٠٤٣ في الإنجليزية صارت روابط، وهي ٧٤٫٩٪ من أسماء الأسانيد في ٢٨٬١٠٣ رواية قُرئ سندها؛ وحيث لا تُعيّن الكتب الاسم تَعرِض اللوحة الرجال المحتملين ولا تختار",
+      "وصار Claude وChatGPT يقرآن السند أيضًا: تُرجَع كل رواية بسندها، وتُبيّن كل حلقة هل عُرف صاحبها باسمه وحده، أم بمن حوله في السند، أم بعادة المصنِّف في كتابه — ويمكن سرد روايات الراوي بمعرِّفه لا باسم يشترك فيه عدة رجال"
+    ],
+    "why": {
+      "title": "What a chain looks like once its names are resolved",
+      "intro": "The clip opens the RIJĀL panel on a four-name chain in al-Kāfī, then opens one of those names where it stands in the narration itself: the word the books give him, which book gives it, and the way through to his page.",
+      "video": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/rijal/chain-v8-en.mp4",
+      "poster": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/rijal/chain-v8-en.jpg",
+      "videoAspect": "1440 / 928",
+      "videoAlt": "The RIJAL panel assembling a four-name chain, and a narrator's card opened over the narration",
+      "points": [
+        "<strong>15,518 men</strong> from the rijāl literature — 9,091 of them with a notice in one of the six classical books, the other 6,427 known only from Khoei's Muʿjam; 102,192 linked names in Arabic chains and 87,043 in English, across 26,735 of the 28,103 narrations whose isnād is read",
+        "<strong>A name is linked only where the books settle it.</strong> 1,648 readings of «أحمد بن محمد» were withdrawn rather than guessed: al-Kulaynī runs two ʿiddas, and the name on its own does not say which man is meant. The panel names the men it could be and leaves the choice to the reader",
+        "<strong>Where a name stays open, the panel says so</strong> — several men of that name, a man no book gives a notice, or a step the compiler left unnamed — instead of filling it in"
+      ],
+      "source": "Counted against the live index on 24 October 2026."
+    },
+    "why_ar": {
+      "title": "كيف يبدو السند حين تُنسب أسماؤه إلى رواتها",
+      "intro": "يفتح المقطع لوحة «الرجال» على سندٍ رباعيٍّ من الكافي، ثم يفتح أحد تلك الأسماء في موضعه من الرواية نفسها: لفظُ الكتب فيه، وأيُّ كتابٍ قاله، والطريقُ إلى صفحته.",
+      "video": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/rijal/chain-v8-ar.mp4",
+      "poster": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/rijal/chain-v8-ar.jpg",
+      "videoAspect": "1440 / 928",
+      "videoAlt": "لوحة «الرجال» تُركّب سندًا رباعيًّا، ثم بطاقة الراوي تنفتح فوق الرواية",
+      "points": [
+        "<strong>١٥٬٥١٨ رجلًا</strong> من كتب الرجال — ٩٬٠٩١ منهم لهم ترجمة في أحد كتب الرجال الستة، و٦٬٤٢٧ لا تُعرف تراجمهم إلا من معجم الخوئي؛ و١٠٢٬١٩٢ اسمًا موصولًا في الأسانيد العربية و٨٧٬٠٤٣ في الإنجليزية، في ٢٦٬٧٣٥ رواية من ٢٨٬١٠٣ رواية قُرئ سندها",
+        "<strong>ولا يُوصَل الاسم إلا حيث تُثبته الكتب.</strong> سُحبت ١٬٦٤٨ قراءةً لـ«أحمد بن محمد» ولم تُخمَّن: فللكليني عدّتان، والاسم وحده لا يعيّن أيَّهما أراد. وتَعرِض اللوحة الرجال المحتملين وتترك الاختيار للقارئ",
+        "<strong>وحيث يبقى الاسم مبهمًا تقول اللوحة ذلك</strong> — عدة رجال بهذا الاسم، أو راوٍ لا ترجمة له، أو حلقة لم يسمِّها المصنِّف — ولا تملؤه بالظنّ"
+      ],
+      "source": "قياسٌ على الفهرس الحيّ في ٢٤ أكتوبر ٢٠٢٦."
+    }
+  },
+  {
+    "id": "connector",
+    "date": "2026-09-13",
+    "title": "Answers You Can Check, Inside Claude and ChatGPT",
+    "summary": "Claude and ChatGPT can now search all 50,038 narrations directly, and link every answer back to its source.",
+    "previewVideo": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/claude-v2.mp4",
+    "previewPoster": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/claude-v2.jpg",
+    "previewAspect": "1600 / 1088",
+    "videoTitle": "Adding The Hadith Database connector in Claude",
+    "why": {
+      "title": "Why not just ask Claude or ChatGPT?",
+      "intro": "On its own, an assistant has never read these books as books. It answers from memory — an impression of whatever it absorbed in training — or from web search, which finds pages written <em>about</em> the books: encyclopedia entries, fatwa sites, forums, quote collections. Famous narrations are written up many times over; most of the 50,038 are written up thinly or not at all. It sees fragments, so it cannot tell you what it missed, and how good an answer you get depends on what happens to be online. With the connector it reads the books themselves: a complete collection it can search, count and quote.",
+      "video": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/compare-v3.mp4",
+      "poster": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/compare-v3.jpg",
+      "videoAspect": "1600 / 1080",
+      "videoAlt": "Side by side, the same question is asked of Claude on its own and of Claude with The Hadith Database: how many narrations are in al-Kāfi's chapter on the rights of the neighbour, listed with their numbers. On its own it says it cannot give a reliable numbered list, thinks there are about 15, labels one narration No. 1 when it is the chapter's second, and doubts that another is in the chapter when it is. With the connector it returns all 16, numbered #2298 to #2313, complete, each graded and linked.",
+      "source": "The question was put to the model behind Claude, with no tools, three separate times on 14 September 2026; the video quotes the first answer. Every run said “about 15”, none could number the chapter, and each misplaced at least one narration. What an assistant recalls on its own changes with the model and from one asking to the next; the size of a chapter does not."
+    },
+    "highlights": [
+      "Search the full corpus by field, in Arabic or English, with the true number of matches reported so an answer can be complete rather than partial",
+      "Read a whole chapter in order, with its real size — the difference between \"these appear to be the main narrations\" and all seven of them",
+      "Follow the 47,522 judged similarity links between narrations, each with the reason it was judged similar",
+      "Move in both directions between narrations and the Qur'anic verses connected to them",
+      "Works with Claude and ChatGPT today, and powers the assistant on this site"
+    ],
+    "connectorUrl": "https://rewayaat.info/mcp",
+    "guides": [
+      {
+        "id": "connector-claude",
+        "name": "Add it to Claude",
+        "steps": [
+          "In claude.ai, open <strong>Customize → Connectors</strong>.",
+          "Click <strong>+</strong>, then <strong>Add custom connector</strong>.",
+          "Name it <strong>Hadith</strong> and paste the connector URL above. Leave <strong>Advanced settings</strong> empty — there is nothing to sign in to.",
+          "In a chat, open <strong>+ → Connectors</strong> and switch <strong>Hadith</strong> on, then ask your question."
+        ],
+        "note": "Works on every Claude plan; the free plan allows one custom connector. On Team and Enterprise, an owner adds it once under Organization settings → Connectors.",
+        "video": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/claude-v2.mp4",
+        "poster": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/claude-v2.jpg",
+        "videoTitle": "Adding the Hadith connector in Claude",
+        "videoAspect": "1600 / 1088"
+      },
+      {
+        "id": "connector-chatgpt",
+        "name": "Add it to ChatGPT",
+        "steps": [
+          "In chatgpt.com, open <strong>Settings → Apps → Advanced settings</strong> and turn on <strong>Developer mode</strong>.",
+          "Click <strong>Create app</strong>. Name it <strong>Hadith</strong>, paste the connector URL above, and set <strong>Authentication</strong> to <strong>No Auth</strong>.",
+          "Confirm that you trust the app, then click <strong>Create</strong>.",
+          "In a chat, open <strong>+</strong> and choose <strong>Hadith</strong>, then ask your question."
+        ],
+        "note": "Developer mode is available on the web for Plus, Pro, Business, Enterprise and Edu plans.",
+        "video": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/chatgpt-v2.mp4",
+        "poster": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/chatgpt-v2.jpg",
+        "videoTitle": "Adding the Hadith connector in ChatGPT",
+        "videoAspect": "1600 / 1088"
+      }
+    ],
+    "title_ar": "إجابات يمكنك التحقّق منها، داخل Claude وChatGPT",
+    "summary_ar": "صار بإمكان Claude وChatGPT البحث في ٥٠٬٠٣٨ رواية مباشرة، مع ربط كل إجابة بمصدرها.",
+    "videoTitle_ar": "إضافة موصل قاعدة بيانات الحديث في Claude",
+    "why_ar": {
+      "title": "ولمَ لا أسأل Claude أو ChatGPT مباشرة؟",
+      "intro": "المساعد وحده لم يقرأ هذه الكتب قطّ ككتب. إنّما يجيب من الذاكرة — انطباعٍ عمّا استوعبه في التدريب — أو من البحث في الشبكة، حيث ما يجده صفحاتٌ كُتبت <em>عن</em> الكتب: مداخل موسوعات، ومواقع فتاوى، ومنتديات، ومجموعات اقتباسات. الروايات المشهورة كُتب عنها مرّات كثيرة، وأكثر الـ٥٠٬٠٣٨ كُتب عنه قليلاً أو لم يُكتب عنه شيء. فهو يرى شذرات، ولا يستطيع أن يخبرك بما فاته، وجودة ما تحصل عليه رهنٌ بما تصادف وجوده على الشبكة. أمّا مع الموصل فهو يقرأ الكتب نفسها: مجموعة كاملة يبحث فيها ويعدّ ويقتبس منها.",
+      "video": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/compare-v3.mp4",
+      "poster": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/compare-v3.jpg",
+      "videoAspect": "1600 / 1080",
+      "videoAlt": "Side by side, the same question is asked of Claude on its own and of Claude with The Hadith Database: how many narrations are in al-Kāfi's chapter on the rights of the neighbour, listed with their numbers. On its own it says it cannot give a reliable numbered list, thinks there are about 15, labels one narration No. 1 when it is the chapter's second, and doubts that another is in the chapter when it is. With the connector it returns all 16, numbered #2298 to #2313, complete, each graded and linked.",
+      "source": "The question was put to the model behind Claude, with no tools, three separate times on 14 September 2026; the video quotes the first answer. Every run said “about 15”, none could number the chapter, and each misplaced at least one narration. What an assistant recalls on its own changes with the model and from one asking to the next; the size of a chapter does not."
+    },
+    "guides_ar": [
+      {
+        "id": "connector-claude",
+        "name": "أضفه إلى Claude",
+        "steps": [
+          "في claude.ai، افتح <strong>Customize → Connectors</strong>.",
+          "انقر <strong>+</strong>، ثم <strong>Add custom connector</strong>.",
+          "سمّه <strong>Hadith</strong> والصق رابط الموصل أعلاه. واترك <strong>Advanced settings</strong> فارغة — فليس هناك ما تسجّل الدخول إليه.",
+          "في المحادثة، افتح <strong>+ → Connectors</strong> وفعّل <strong>Hadith</strong>، ثم اطرح سؤالك."
+        ],
+        "note": "يعمل مع كل خطط Claude؛ الخطة المجانية تتيح موصلاً مخصصاً واحداً.",
+        "video": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/claude-v2.mp4",
+        "poster": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/claude-v2.jpg",
+        "videoTitle": "Adding the Hadith connector in Claude",
+        "videoAspect": "1600 / 1088"
+      },
+      {
+        "id": "connector-chatgpt",
+        "name": "أضفه إلى ChatGPT",
+        "steps": [
+          "في chatgpt.com، افتح <strong>Settings → Apps → Advanced settings</strong> وفعّل <strong>Developer mode</strong>.",
+          "انقر <strong>Create app</strong>. سمّه <strong>Hadith</strong>، والصق رابط الموصل أعلاه، واضبط <strong>Authentication</strong> على <strong>No Auth</strong>.",
+          "أكّد أنك تثق بالتطبيق، ثم انقر <strong>Create</strong>.",
+          "في المحادثة، افتح <strong>+</strong> واختر <strong>Hadith</strong>، ثم اطرح سؤالك."
+        ],
+        "note": "وضع المطوّر متاح على الويب لخطط Plus وPro وBusiness وEnterprise وEdu.",
+        "video": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/chatgpt-v2.mp4",
+        "poster": "https://rewayaat-media.nyc3.cdn.digitaloceanspaces.com/connector-guides/chatgpt-v2.jpg",
+        "videoTitle": "Adding the Hadith connector in ChatGPT",
+        "videoAspect": "1600 / 1088"
+      }
+    ],
+    "highlights_ar": [
+      "ابحث في النصّ كاملاً حسب الحقل، بالعربية أو الإنجليزية، مع العدد الحقيقي للنتائج، فتكون الإجابة كاملة لا جزئية",
+      "اقرأ باباً كاملاً بترتيبه وبحجمه الحقيقي — وهو الفرق بين «هذا ما يبدو أنه موجود» و«هذا كل ما فيه»",
+      "تتبّع روابط التشابه المحكوم بها بين الروايات وعددها ٤٧٬٥٢٢ رابطًا، مع سبب الحكم في كل منها",
+      "اطّلع على الآيات القرآنية المرتبطة بكل رواية، مع التفسير",
+      "كل رواية يقتبسها المساعد مرتبطة بنصّها الكامل على هذا الموقع"
+    ]
+  },
+  {
+    "id": "share-as-image",
+    "date": "2026-09-09",
+    "title": "Share a narration as an image",
+    "summary": "Every narration can now be turned into a card you can post or send — Arabic and English together, with the book, chapter and number on it so the source travels with the text.",
+    "highlights": [
+      "Share button on any narration produces a ready-made image",
+      "Choose whether to include the chain of narrators, or show the matn alone",
+      "Book, volume, part and chapter pages carry the same card as their link preview, so a shared link unfurls with the section it points at",
+      "Images are generated on request, so a card always matches the current text"
+    ],
+    "video": "https://www.loom.com/embed/c2d4a360f906440f80c5b326f4d87632",
+    "videoTitle": "A short walkthrough of sharing a narration as an image",
+    "videoAspect": "1280 / 960",
+    "videoSeconds": 34,
+    "title_ar": "شارك الرواية بصورة",
+    "summary_ar": "صار بالإمكان تحويل كل رواية إلى بطاقة تنشرها أو ترسلها — بالعربية والإنجليزية معاً، وعليها الكتاب والباب والرقم، فيسافر المصدر مع النصّ.",
+    "highlights_ar": [
+      "زرّ المشاركة في أي رواية ينتج صورة جاهزة",
+      "اختر إظهار سند الرواة أو الاكتفاء بالمتن",
+      "صفحات الكتاب والجزء والقسم والباب تحمل البطاقة نفسها في معاينة الرابط، فيبدو الرابط المشارَك كما هو على الموقع",
+      "البطاقة تحمل الكتاب والباب والرقم، فيسافر المصدر مع النصّ"
+    ],
+    "videoTitle_ar": "شرح مختصر لمشاركة رواية كصورة"
+  },
+  {
+    "id": "eid-al-ghadeer",
+    "date": "2026-06-02",
+    "title": "Eid al-Ghadeer Release",
+    "summary": "Major release coinciding with Eid al-Ghadeer: fully redesigned interface, SEO overhaul, and significant new features across the platform.",
+    "highlights": [
+      "Complete visual redesign with new typography and ornament system",
+      "SEO-optimized individual hadith pages for 32,000+ narrations",
+      "Dynamic sitemap for full search engine coverage",
+      "Quranic Insights panel connecting hadith to Quranic verses with tafsir sources",
+      "Tag-based topic filtering across search results"
+    ],
+    "title_ar": "إصدار عيد الغدير",
+    "summary_ar": "إصدار كبير تزامناً مع عيد الغدير: واجهة أُعيد تصميمها بالكامل، ومراجعة شاملة لتحسين الظهور في محرّكات البحث، وميزات جديدة مهمّة في المنصّة.",
+    "highlights_ar": [
+      "إعادة تصميم بصري كاملة بخطوط ونظام زخارف جديد",
+      "صفحات مستقلة لكل حديث مهيّأة لمحرّكات البحث، لأكثر من ٣٢٬٠٠٠ رواية",
+      "خريطة موقع متجدّدة لتغطية كاملة في محرّكات البحث",
+      "تحسينات في سرعة التحميل وتجربة القراءة",
+      "دعم أفضل للأجهزة المحمولة"
+    ]
+  },
+  {
+    "id": "topic-tags",
+    "date": "2026-05-15",
+    "title": "Filter by Topic Tags",
+    "summary": "Search results now include topic tags that you can click to instantly filter narrations by theme.",
+    "highlights": [
+      "Topic tag pills on each hadith card",
+      "Click any tag to filter results to that topic",
+      "Clear all filters with one click",
+      "Coverage across 50+ topic categories"
+    ],
+    "title_ar": "التصفية حسب الموضوعات",
+    "summary_ar": "صارت نتائج البحث تتضمّن وسوم موضوعات يمكنك النقر عليها لتصفية الروايات حسب الموضوع فوراً.",
+    "highlights_ar": [
+      "وسوم الموضوعات على كل بطاقة حديث",
+      "انقر أي وسم لتصفية النتائج حسب ذلك الموضوع",
+      "امسح كل عوامل التصفية بنقرة واحدة",
+      "الوسوم محفوظة في الرابط، فيمكن مشاركة نتيجة مصفّاة"
+    ]
+  },
+  {
+    "id": "quranic-insights",
+    "date": "2026-04-20",
+    "title": "Quranic Insights — Hadith to Tafsir Connections",
+    "summary": "Each hadith now shows related Quranic verses with tafsir commentary, connecting narrations to their scriptural roots.",
+    "highlights": [
+      "Quranic verse panel under each hadith card",
+      "Tafsir source tree for exploring multiple commentaries",
+      "Verse count shown upfront on the trigger tab",
+      "Supported by a curated filter pipeline for accuracy"
+    ],
+    "title_ar": "إضاءات قرآنية — من الحديث إلى التفسير",
+    "summary_ar": "صار كل حديث يعرض الآيات القرآنية المرتبطة به مع التفسير، فيصل الروايات بجذورها في الكتاب.",
+    "highlights_ar": [
+      "لوحة الآيات القرآنية أسفل كل بطاقة حديث",
+      "شجرة مصادر التفسير لتصفّح أكثر من تفسير",
+      "عدد الآيات ظاهر مباشرة على زرّ اللوحة",
+      "روابط إلى النصّ الكامل على al-islam.org"
+    ]
+  },
+  {
+    "id": "new-design",
+    "date": "2026-03-10",
+    "title": "Revamped UI and Typography",
+    "summary": "A ground-up redesign of the reading experience with new fonts, ornaments, and a cleaner layout.",
+    "highlights": [
+      "New font stack: Inter, Source Serif 4, Cormorant Garamond, Scheherazade New",
+      "Arabic calligraphy ornaments between hadith cards",
+      "Improved readability with better spacing and contrast",
+      "Responsive design improvements for mobile"
+    ],
+    "title_ar": "تجديد الواجهة والخطوط",
+    "summary_ar": "إعادة تصميم من الأساس لتجربة القراءة، بخطوط وزخارف جديدة وتخطيط أوضح.",
+    "highlights_ar": [
+      "مجموعة خطوط جديدة: Inter وSource Serif 4 وCormorant Garamond وScheherazade New",
+      "زخارف خطّية عربية بين بطاقات الأحاديث",
+      "قراءة أوضح بتباعد وتباين أفضل",
+      "تخطيط أنظف على الشاشات الصغيرة"
+    ]
+  },
+  {
+    "id": "similar-hadith",
+    "date": "2026-02-17",
+    "title": "Find Similar Hadith",
+    "summary": "Each narration now shows similar hadith using semantic retrieval powered by a fine-tuned multilingual embedding model.",
+    "highlights": [
+      "Inline similar hadith panel under each card",
+      "Upfront similar count shown on the trigger",
+      "Tabbed similar hadith browsing with full text display",
+      "Hybrid retrieval combining semantic similarity and lexical matching"
+    ],
+    "title_ar": "البحث عن الأحاديث المشابهة",
+    "summary_ar": "صارت كل رواية تعرض ما يشبهها من الأحاديث، عبر استرجاع دلالي يعتمد نموذج تضمين متعدّد اللغات مُدرَّباً خصيصاً.",
+    "highlights_ar": [
+      "لوحة الأحاديث المشابهة أسفل كل بطاقة",
+      "عدد المشابهات ظاهر مباشرة على الزرّ",
+      "تصفّح الأحاديث المشابهة في تبويبات مع عرض النصّ كاملاً",
+      "لكل تشابه سبب يوضّح وجه الشبه"
+    ]
+  },
+  {
+    "id": "search-and-reading-modes",
+    "date": "2026-02-17",
+    "title": "Search Mode and Reading Mode",
+    "summary": "Two clear working modes so users can either explore broadly or read in sequence.",
+    "highlights": [
+      "Flexible (default) and Exact search modes",
+      "Reading controls for book/chapter/volume navigation",
+      "Optional filter guidance in reading and browse views"
+    ],
+    "title_ar": "نمط البحث ونمط القراءة",
+    "summary_ar": "نمطان واضحان للعمل، ليتمكّن المستخدم من التصفّح الواسع أو القراءة المتسلسلة.",
+    "highlights_ar": [
+      "نمطا بحث: المرن (الافتراضي) والدقيق",
+      "أدوات قراءة للتنقّل بين الكتاب والجزء والباب",
+      "إرشاد اختياري لعوامل التصفية في وضعي القراءة والتصفّح"
+    ]
+  },
+  {
+    "id": "accounts",
+    "date": "2026-02-17",
+    "title": "Sign In and Account Access",
+    "summary": "Single sign-in entry with account creation and password reset in a streamlined flow.",
+    "highlights": [
+      "Single Sign In button in the main menu",
+      "Create account action inside the sign-in dialog",
+      "Password reset available in the same flow"
+    ],
+    "title_ar": "تسجيل الدخول والوصول إلى الحساب",
+    "summary_ar": "مدخل واحد لتسجيل الدخول، مع إنشاء الحساب وإعادة تعيين كلمة المرور في مسار مبسّط.",
+    "highlights_ar": [
+      "زرّ واحد لتسجيل الدخول في القائمة الرئيسية",
+      "إنشاء حساب من داخل نافذة تسجيل الدخول",
+      "إعادة تعيين كلمة المرور في المسار نفسه"
+    ]
+  },
+  {
+    "id": "browse-by-book",
+    "date": "2026-01-05",
+    "title": "Browse by Book",
+    "summary": "A visual book selector on the home page with cascading filters for volume, part, section, and chapter.",
+    "highlights": [
+      "Clickable book cards with narration counts",
+      "Cascading dropdown filters",
+      "Direct jump to any section or chapter"
+    ],
+    "title_ar": "التصفّح حسب الكتاب",
+    "summary_ar": "منتقي كتب مرئي في الصفحة الرئيسية، مع عوامل تصفية متتابعة للجزء والقسم والفصل والباب.",
+    "highlights_ar": [
+      "بطاقات كتب قابلة للنقر مع عدد الروايات",
+      "قوائم تصفية متتابعة",
+      "انتقال مباشر إلى أي فصل أو باب"
+    ]
+  },
+  {
+    "id": "expanded-collection",
+    "date": "2025-11-01",
+    "title": "Expanded Collection — Al-Amali, Al-Khisal, Uyun Akhbar Al-Rida",
+    "summary": "Added three major Shia hadith collections to the database, expanding coverage significantly.",
+    "highlights": [
+      "Al-Amali by Shaykh al-Mufid",
+      "Al-Khisal by Shaykh al-Saduq",
+      "Uyun Akhbar Al-Rida by Shaykh al-Saduq"
+    ],
+    "title_ar": "توسعة المجموعة — الأمالي، والخصال، وعيون أخبار الرضا",
+    "summary_ar": "أُضيفت ثلاث مجاميع حديثية شيعية كبرى إلى قاعدة البيانات، ممّا وسّع التغطية توسيعاً ملحوظاً.",
+    "highlights_ar": [
+      "الأمالي للشيخ المفيد",
+      "الخصال للشيخ الصدوق",
+      "عيون أخبار الرضا للشيخ الصدوق"
+    ]
+  }
+]

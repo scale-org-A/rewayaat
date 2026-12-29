@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - deployment-mcp.yaml
+  - pdb.yaml
+  - hpa.yaml
+  - networkpolicy.yaml
+  - service.yaml
+  - service-mcp.yaml
+  - servicemonitor.yaml
+  - grafana-dashboard.yaml
+  - grafana-dashboard-search.yaml
+  - grafana-datasource-search-log.yaml
+  - ingress.yaml
+  - ingress-mcp.yaml
+  - prometheus-rules.yaml
+images:
+  - name: rewayaat/rewayaat-v2
+    newTag: "52407764315"

@@ -1,0 +1,1519 @@
+/* ===========================================================================
+   The narrator's page: its navy head, and the band of counts beneath it.
+
+   The head is the site's own `hub-hero`, the same panel a book, a volume and a
+   chapter open with, so a narrator reads as part of this site. It carries only
+   what the rijal books claim about the man — his name, the generations they
+   place him in, where he was from, when he died, and the sentence those books
+   amount to.
+
+   Everything counted out of this corpus lives in the band below it instead, and
+   the band is labelled before it prints a figure. That split is the point: what
+   the books say is a claim about a man, what we counted is a fact about this
+   collection, and a reader who cannot tell them apart reads "548 narrations" as
+   a measure of the man.
+
+   This replaces a paper folio and, before it, a navy banner with four counting
+   tiles. The tiles repeated the tab strip; the folio was the only head on the
+   site that did not look like the others.
+   =========================================================================== */
+
+/* ── The thirteen marks ─────────────────────────────────────────────────────
+   Rendered by @seals.generations, so the pigment ramp is not written down a
+   third time. The lit marks arrive with an inline hsl() from the Java, which
+   was mixed for paper; on the navy head they are lifted rather than respelled,
+   so the ramp stays in one place. */
+
+.gens {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 2px;
+    margin: 0.75rem 0 0;
+    max-width: 17rem;
+}
+
+.gens__mark {
+    display: block;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--border-strong);
+}
+
+/* ── The head, read downward ────────────────────────────────────────────────
+   Three bands ruled in gold, not two columns. The split layout the books use
+   suits a book: a short title on one side, a paragraph of introduction on the
+   other, both about the same length. A narrator's head is lopsided — a seal, a
+   name, thirteen marks and a row of facts on one side against one sentence on
+   the other — so the left ran long, the right ran out after two lines, and the
+   seal sat alone at the top with the width of the panel empty beside it.
+
+   Downward, each band uses the whole width: the man, then what the books say of
+   him, then when he lived and where it is written. */
+
+.hub-hero--rijal {
+    display: grid;
+    gap: 1.15rem;
+    padding: 2.1rem 2.4rem 1.9rem;
+    text-align: start;
+}
+
+/* ── Band one: the seal, and the name beside it ─────────────────────────── */
+
+/* The name takes the panel's own start edge, the one every band below rules from.
+   With the seal first, the eyebrow and the name began a seal's width inside the
+   panel while the sentence, the strip and the facts all began at the edge — so the
+   name read as though it had been nudged toward the middle for no reason. The seal
+   is aria-hidden, so putting it last costs a reader nothing. */
+.rijal__head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.rijal__names { min-width: 0; flex: 1 1 auto; }
+
+/* The h1 holds both names and is drawn as nothing itself: each line inside keeps the
+   look it had as an h1 and a p, so the element's own size, weight and margin are reset
+   and the two spans are set as the blocks they were. */
+.rijal__h1 { margin: 0; font: inherit; color: inherit; }
+.rijal__h1 > .hub-hero__title,
+.rijal__h1 > .hub-hero__also { display: block; }
+
+.hub-hero--rijal .hub-hero__seal {
+    display: block;
+    flex: none;
+    line-height: 0;
+}
+
+/* On navy the seal's unlit track has to come up out of the ground, where on
+   paper it sat against it. */
+.hub-hero--rijal .hub-hero__seal .nseal__track { stroke: rgba(255, 255, 255, 0.18); }
+.hub-hero--rijal .hub-hero__seal .nseal__ring { stroke: var(--gold-light); }
+
+.hub-hero--rijal .hub-hero__eyebrow {
+    margin-bottom: 0.3rem;
+    color: var(--gold-light, #f3e5b8);
+    opacity: 0.85;
+}
+
+/* The name is Arabic, so it is set in the Arabic face rather than the ornament
+   face the other heroes use for their Latin titles. */
+.hub-hero--rijal .hub-hero__title {
+    font-family: var(--font-arabic);
+    font-weight: 700;
+    font-size: clamp(2rem, 4.4vw, 2.9rem);
+    line-height: 1.3;
+    letter-spacing: 0;
+    margin: 0 0 0.15rem;
+    /* The h1 carries dir="rtl" for the Arabic name while the block it sits in is as
+       wide as the panel, so the name aligned to its own direction and walked off to
+       the far edge, away from the eyebrow and the transliteration it belongs to.
+       Physical sides, keyed to the page's direction, as .ncard__ar already does. */
+    text-align: left;
+}
+
+html[dir="rtl"] .hub-hero--rijal .hub-hero__title { text-align: right; }
+
+/* Both of these are the man's name. At 1rem against a 2.9rem Arabic the Latin read
+   as a caption on the Arabic rather than as the same name written the other way, and
+   an English reader was given the smaller of the two. */
+.hub-hero--rijal .hub-hero__also {
+    position: relative;
+    /* Scheherazade's descenders reach well below its baseline, and the name above is
+       set at up to 2.9rem, so the gap has to clear both. */
+    margin: 1.05rem 0 0;
+    font-family: var(--font-reference);
+    font-style: italic;
+    font-size: clamp(1.15rem, 2.1vw, 1.5rem);
+    line-height: 1.3;
+    color: var(--gold-light, #f3e5b8);
+    opacity: 0.88;
+}
+
+/* ── Band two: what the books amount to ─────────────────────────────────── */
+
+.rijal__says {
+    position: relative;
+    z-index: 1;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(243, 229, 184, 0.22);
+}
+
+.hub-hero--rijal .hub-hero__intro-text {
+    max-width: 62ch;
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: #fff;
+    text-align: start;
+}
+
+.hub-hero--rijal .hub-hero__standing,
+.hub-hero--rijal .hub-hero__rests,
+.hub-hero--rijal .hub-hero__imam-note {
+    max-width: 62ch;
+    margin: 0.6rem 0 0;
+    font-size: 0.92rem;
+    color: rgba(243, 229, 184, 0.78);
+}
+
+.hub-hero--rijal .hub-hero__rests { font-style: italic; opacity: 0.85; }
+
+/* The other man named in a «possibly the same» or «another name for» line: the site's link
+   blue is unreadable on the night panel, so the link takes the gold of the hero's heading. */
+.hub-hero--rijal .hub-hero__rests a {
+    color: #f3e5b8;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.hub-hero--rijal .hub-hero__rests a:hover { color: #fff; }
+
+/* ── Band three: the generations, and where it is written ───────────────── */
+
+.rijal__foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2.5rem;
+    padding-top: 1.05rem;
+    border-top: 1px solid rgba(243, 229, 184, 0.22);
+}
+
+.rijal__gens { min-width: 0; }
+
+.rijal__gens-label {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-ui);
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(243, 229, 184, 0.62);
+}
+
+/* The one part of the key a reader needs: which mark is his. In the same gold as the
+   mark, so the sentence and the strip point at each other. */
+.rijal__gens-marked { color: var(--gold-light, #f3e5b8); opacity: 0.95; }
+.rijal__gens-dot { margin: 0 0.15rem; opacity: 0.5; }
+/* Scholars' words on a listing: closed until asked for, on the hero's dark ground. */
+.rijal__gens-notes { max-width: 44rem; margin-top: 0.7rem; color: rgba(255, 255, 255, 0.86); }
+.rijal__gens-notes summary {
+    padding: 0.35rem 0;
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    color: var(--gold-light, #f3e5b8);
+    cursor: pointer;
+}
+.rijal__gens-notes blockquote {
+    margin: 0.6rem 0 0;
+    padding: 0;
+    padding-inline-start: 0.85rem;
+    border: 0;
+    border-inline-start: 2px solid rgba(243, 229, 184, 0.4);
+}
+.rijal__gens-notes cite { font-style: normal; font-size: 0.8rem; opacity: 0.8; }
+.rijal__gens-notes blockquote p { margin: 0.25rem 0 0; font-size: 0.92rem; line-height: 1.6; color: inherit; }
+.rijal__gens-notes blockquote p[lang="ar"] { font-size: 1.08rem; line-height: 1.9; }
+.chains__which { font-family: var(--font-ui); font-size: 0.8rem; color: #5b6472; }
+.hub-hero--rijal .gens { margin: 0; }
+.hub-hero--rijal .gens__mark { background: rgba(255, 255, 255, 0.16); }
+
+.hub-hero--rijal .gens__mark.is-lit {
+    filter: brightness(1.32) saturate(1.05);
+    box-shadow: 0 0 6px rgba(243, 229, 184, 0.35);
+}
+
+.hub-hero--rijal .hub-hero__gens-key {
+    position: relative;
+    margin: 0.45rem 0 0;
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+    color: rgba(243, 229, 184, 0.55);
+}
+
+.hub-hero--rijal .hub-hero__stats {
+    margin: 0;
+    justify-content: flex-end;
+    gap: 0.45rem;
+}
+
+/* The facts are label-then-value, not value-then-label: "From Kufa" is a fact
+   about a man, where a book's "14,242 narrations" is a quantity, and the two
+   do not want the same word order. */
+.hub-hero--rijal .hub-stat {
+    gap: 0.45rem;
+    padding: 0.4rem 0.9rem;
+    border-color: rgba(243, 229, 184, 0.28);
+}
+
+.hub-hero--rijal .hub-stat__label {
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(243, 229, 184, 0.62);
+}
+
+.hub-hero--rijal .hub-stat__value {
+    font-size: 0.86rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: #fff;
+}
+
+a.hub-stat { text-decoration: none; transition: background 150ms ease, border-color 150ms ease; }
+a.hub-stat:hover,
+a.hub-stat:focus-visible {
+    background: rgba(243, 229, 184, 0.14);
+    border-color: rgba(243, 229, 184, 0.55);
+}
+
+/* ── The band of counts ──────────────────────────────────────────────────
+   Paper, directly under the navy head and directly above the light tabs, so
+   the page reads head / counts / apparatus. The label comes first and is not
+   decorative: it is the sentence that stops the figures being read as a
+   verdict on the man. */
+
+.corpus-band {
+    margin: -1.25rem 0 1.5rem;
+    padding: 1rem 1.6rem 0.9rem;
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--gold-bg, #fdf8ed);
+}
+
+.corpus-band__label {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-ui);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-dark, #a07e28);
+}
+
+.corpus-band__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 1.1rem;
+}
+
+.corpus-band__figure { font-size: 0.88rem; color: var(--text-secondary); }
+
+.corpus-band__count {
+    margin-inline-end: 0.15rem;
+    font-family: var(--font-reference);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.corpus-band__dot { margin: 0 0.15rem; color: var(--text-muted); }
+
+.corpus-band__link {
+    margin-inline-start: auto;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--primary);
+}
+
+/* The pointer a namesake's page shows instead of a borrowed count. */
+.corpus-band__elsewhere {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.corpus-band__elsewhere a {
+    color: var(--primary);
+    font-weight: 500;
+}
+
+.corpus-band__note {
+    margin: 0.5rem 0 0;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+/* ── The colophon, at the foot of the notice ─────────────────────────────── */
+
+.folio-colophon {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    margin: 1.5rem 0 0.5rem;
+    padding: 0.75rem 0 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.folio-colophon__orn { font-family: var(--font-arabic); font-size: 1.1rem; color: var(--gold); }
+.folio-colophon p { margin: 0; }
+
+/* The shared hero centres itself on a phone, which suits a book: a short title and a
+   row of counts sit well centred. A narrator's head is a seal, a name, a thirteen-mark
+   strip and a sentence, and centring put the seal hard left of centred text with the
+   sentence left-aligned under it — three alignments in one panel. `start`, not `left`,
+   so the Arabic page mirrors with everything else. */
+@media (max-width: 767.98px) {
+    .hub-hero--rijal,
+    .hub-hero--rijal .hub-hero__intro { text-align: start; }
+    .hub-hero--rijal .hub-hero__stats { justify-content: flex-start; }
+    .hub-hero--rijal { padding: 1.7rem 1.4rem 1.6rem; gap: 1rem; }
+    .rijal__head { gap: 0.9rem; }
+    .rijal__foot { align-items: flex-start; gap: 0.9rem; }
+    .hub-hero--rijal .gens { max-width: 14rem; }
+}
+
+@media (max-width: 640px) {
+    .corpus-band { padding-inline: 1.1rem; }
+    .corpus-band__link { margin-inline-start: 0; }
+}
+
+/* ── The evidence: what each book actually says ──────────────────────────── */
+/* The folio's second act, and only here: the overview is the notice, so the word
+   a book uses is set in the Arabic face at reading size and in the colour of its
+   leaning, with the chip it used to sit in taken off - a chip makes a label of a
+   word a scholar means to quote. The Tarājim tab is the apparatus and keeps the
+   chips, because there a reader is scanning entries rather than reading a notice.
+   5.9:1 for taʿdīl and 6.4:1 for jarḥ on this ground. */
+
+.narrator-stands__table th {
+    font-family: var(--font-reference);
+    font-weight: 400;
+    font-size: 0.97rem;
+    color: var(--text);
+}
+
+.narrator-stands__table th,
+.narrator-stands__table td { padding-block: 0.6rem; vertical-align: baseline; }
+
+.narrator-stands__table .narrator-stands__entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.7rem;
+}
+
+.narrator-stands__table .narrator-stands__position {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    margin-right: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+.narrator-stands__table .narrator-stands__word-ar {
+    font-family: var(--font-arabic);
+    font-weight: 700;
+    font-size: 1.7rem;
+    line-height: 1.1;
+    color: var(--primary);
+    direction: rtl;
+    unicode-bidi: isolate;
+}
+
+.narrator-stands__table .narrator-stands__position--for .narrator-stands__word-ar { color: #2f6f4e; }
+.narrator-stands__table .narrator-stands__position--against .narrator-stands__word-ar { color: #a33b2c; }
+/* A grade we cannot tie to a passage keeps its deliberate colourlessness: it is not
+   evidence until there is a page under it, and colour would make it look like one. */
+.narrator-stands__table .narrator-stands__position--unsourced .narrator-stands__word-ar {
+    color: var(--text-muted);
+}
+
+/* The page, ruled off at the end of the line as a folio reference is. */
+.narrator-stands__table .narrator-stands__page {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ===========================================================================
+   The tabs, made readable.
+
+   Measured before touching anything: body text across the three tabs ran
+   11.2–12.8px and the section labels 11.84px, most of it on --text-muted
+   (#94a3b8), which is 2.9:1 on this page — below AA for any size. A page whose
+   whole purpose is quoting what seven books say about a man was setting those
+   quotations smaller than its own furniture.
+
+   Nothing is restructured here. Type goes up, the greys come up to a legal
+   contrast, and the rows that run to hundreds get the leading to be scanned.
+   Scoped to #narrator-view so the books, volume and chapter pages, which share
+   several of these classes, are untouched.
+   =========================================================================== */
+
+#narrator-view {
+    /* #94a3b8 is 2.9:1 on this ground; #64748b is 4.8:1 and still reads as the
+       quiet half of the page. Rebinding the token itself, not only the handful of
+       classes named below, because the muted grey reaches this page through a
+       dozen more — the fact labels, the colophon, the provenance line, "Listed
+       under" — and every one of them was under AA at 11–13px. */
+    --rv-quiet: #64748b;
+    --text-muted: #64748b;
+}
+
+/* A disclosure summary is a control, and at 4.12:1 it was the one piece of this
+   page a reader is meant to click and could least easily read. */
+#narrator-view summary { color: var(--text-secondary, #4a5568); }
+
+/* Section labels. 11.84px uppercase with wide tracking is a caption, and these
+   are the headings a reader navigates the tab by. */
+#narrator-view .hub-group__label {
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary, #4a5568);
+}
+
+/* ── Tarājim: the notices themselves ────────────────────────────────────── */
+
+/* The English of an entry is the entry, for most readers of this site. */
+#narrator-view .narrator-entry__text-en {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--text, #1a1a2e);
+}
+
+#narrator-view .narrator-entry__edition,
+#narrator-view .narrator-entry__series,
+#narrator-view .narrator-entry__generation {
+    font-size: 0.8rem;
+    color: var(--rv-quiet);
+}
+
+#narrator-view .narrator-entry__note { font-size: 0.88rem; }
+
+
+#narrator-view .narrator-names__group-label {
+    font-size: 0.78rem;
+    color: var(--text-secondary, #4a5568);
+}
+
+/* ── What the books state, and on whose word ────────────────────────────── */
+
+#narrator-view .narrator-stands__why,
+#narrator-view .narrator-stands__page {
+    font-size: 0.8rem;
+    color: var(--rv-quiet);
+}
+
+#narrator-view .narrator-report__note { font-size: 0.82rem; color: var(--rv-quiet); }
+
+/* ── Teachers & students: two hundred and seventy-five rows ─────────────── */
+/* At 0.5rem of padding and 11.2px for the source, this was a column of grey
+   the eye slides off. The name carries the row; the books behind it stay
+   quiet but legible; the leading is what makes a list this long scannable. */
+
+#narrator-view .chains__row {
+    padding: 0.62rem 0.6rem;
+    gap: 0.15rem 1.2rem;
+}
+
+#narrator-view .chains__name { font-size: 0.97rem; }
+
+#narrator-view .chains__books {
+    font-size: 0.78rem;
+    color: var(--rv-quiet);
+}
+
+#narrator-view .chains__dir {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--rv-quiet);
+}
+
+#narrator-view .chains__note,
+#narrator-view .chains__caveat {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--text-secondary, #4a5568);
+}
+
+/* Two columns of 137 rows each is narrower than the names in them want to be;
+   at this type size the gutter has to grow with them. */
+#narrator-view .chains__list--indexed { column-gap: 3rem; }
+
+@media (max-width: 860px) {
+    #narrator-view .chains__list--indexed { column-count: 1; }
+}
+
+/* ── The seal's own key ──────────────────────────────────────────────────────
+   The mark carries two facts nothing else on the page states: the tile's colour
+   is the earliest Imam he transmitted from, and the ring's length is how much of
+   this collection runs through him. A reader cannot guess either, so the seal
+   explains itself. CSS only — hover or keyboard focus, no script. */
+
+.hub-hero--rijal .hub-hero__seal { position: relative; }
+
+.hub-hero__seal-key {
+    position: absolute;
+    top: -9px;
+    inset-inline-end: -11px;
+    width: 1.05rem;
+    height: 1.05rem;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(243, 229, 184, 0.5);
+    border-radius: 50%;
+    background: rgba(10, 22, 40, 0.85);
+    font-family: var(--font-ui);
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--gold-light, #f3e5b8);
+    cursor: help;
+}
+
+.hub-hero__seal-key:hover,
+.hub-hero__seal-key:focus {
+    border-color: var(--gold, #c8a23d);
+    background: rgba(10, 22, 40, 0.96);
+}
+
+.hub-hero__seal-note {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    /* Opening from the start edge sent it off the panel, and .hub-hero clips its
+       overflow so the end of the sentence simply vanished. The seal sits at the
+       panel's inline end, so the note hangs from its own end edge and grows inward,
+       which is the only direction with room. */
+    inset-inline-end: 0;
+    z-index: 5;
+    width: max-content;
+    max-width: min(24rem, 70vw);
+    padding: 0.6rem 0.8rem;
+    border: 1px solid rgba(243, 229, 184, 0.35);
+    border-radius: 8px;
+    background: #0a1628;
+    box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.7);
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: 0;
+    text-align: start;
+    color: rgba(245, 236, 214, 0.92);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.14s ease, visibility 0s linear 0.14s;
+}
+
+.hub-hero__seal-key:hover .hub-hero__seal-note,
+.hub-hero__seal-key:focus .hub-hero__seal-note {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.14s ease, visibility 0s;
+}
+
+@media (max-width: 640px) {
+    .hub-hero__seal-note { max-width: min(18rem, 78vw); }
+}
+
+
+
+
+
+
+/* ── Room to breathe: the gutter on a phone, and the gaps between sections ──
+   The page container is pushed to 4px of side padding under 768px, which is
+   right for the hadith card (it carries its own padding and wants the width)
+   and wrong for everything on a narrator's page: the rows here add 4px of
+   their own, so a name sat 8px from the glass and the book behind it ran into
+   the other edge. The narrator page takes a real gutter back.
+
+   The sections below the tabs carried no margin between them at all, so «In
+   the same isnād» was printed hard against the last row of the list above it.
+   Adjacent margins collapse, so the ones that already set 2rem keep it.     */
+@media (max-width: 768px) {
+    main.container.narrator-page {
+        padding-inline: 1rem !important;
+    }
+}
+
+#narrator-view section + section,
+#narrator-view .chains + section {
+    margin-block-start: 2rem;
+}
+
+/* A list runs to the heading of whatever follows it unless it says otherwise. */
+#narrator-view .chains__list {
+    margin-block-end: 1.6rem;
+}
+
+#narrator-view .chains__note {
+    margin-block-end: 1.6rem;
+}
+
+/* ── The preview behind each mark (js/narrator-gens.js) ──────────────────────
+   The strip is only something to point at once the script has said so (.is-live): without
+   it the marks are a picture and nothing on them should invite a hover. The band above and
+   below the marks counts as part of the strip, because a 7px mark is a hard thing to hit. */
+
+.hub-hero--rijal .gens.is-live {
+    cursor: pointer;
+    padding-block: 9px;
+    margin-block: -9px;
+    border-radius: 4px;
+    outline: none;
+}
+.hub-hero--rijal .gens.is-live:focus-visible {
+    box-shadow: 0 0 0 2px rgba(243, 229, 184, 0.75);
+}
+.hub-hero--rijal .gens.is-live .gens__mark {
+    transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+.hub-hero--rijal .gens.is-live .gens__mark.is-active {
+    transform: scaleY(1.85);
+    background-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 0 1px rgba(243, 229, 184, 0.95), 0 0 10px rgba(243, 229, 184, 0.5);
+}
+.hub-hero--rijal .gens.is-live .gens__mark.is-lit.is-active {
+    filter: brightness(1.55) saturate(1.1);
+}
+.rijal__gens-hint { color: rgba(243, 229, 184, 0.5); font-style: italic; }
+
+/* The card: paper under a navy head, edged in the era's own pigment, so the colour of the
+   mark a reader pointed at is the colour of what opens. It never takes the pointer, so moving
+   along the strip moves the card with it instead of being caught by it. */
+.gens-card {
+    --paper: #fffcf5;
+    --ink: #1b2a3e;
+    --ink-soft: #5d6878;
+    --navy-1: #0f2440;
+    --navy-2: #1c3d66;
+    position: absolute;
+    z-index: 1085;
+    width: min(21rem, calc(100vw - 1.5rem));
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid rgba(15, 36, 64, 0.2);
+    border-radius: 10px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset,
+                0 24px 50px -18px rgba(8, 20, 38, 0.6),
+                0 6px 16px -6px rgba(8, 20, 38, 0.32);
+    font-family: var(--font-ui);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-5px) scale(0.98);
+    transform-origin: var(--arrow-x, 50%) 0;
+    /* as the name card does: visibility flips at once on the way in and waits out the fade on
+       the way out */
+    transition: opacity 0.16s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+}
+.gens-card.is-above { transform: translateY(5px) scale(0.98); transform-origin: var(--arrow-x, 50%) 100%; }
+.gens-card.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.16s ease, transform 0.18s ease, visibility 0s;
+}
+
+.gens-card__arrow {
+    position: absolute;
+    top: -6px;
+    left: calc(var(--arrow-x, 50%) - 6px);
+    width: 12px;
+    height: 12px;
+    background: var(--navy-1);
+    border-left: 1px solid rgba(15, 36, 64, 0.2);
+    border-top: 1px solid rgba(15, 36, 64, 0.2);
+    transform: rotate(45deg);
+    transition: left 0.16s ease;
+}
+.gens-card.is-above .gens-card__arrow {
+    top: auto;
+    bottom: -6px;
+    background: var(--paper);
+    border: 0;
+    border-right: 1px solid rgba(15, 36, 64, 0.2);
+    border-bottom: 1px solid rgba(15, 36, 64, 0.2);
+}
+
+.gens-card__head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.75rem 0.95rem 0.7rem;
+    border-radius: 9px 9px 0 0;
+    background:
+        radial-gradient(ellipse 80% 120% at 100% 0%, rgba(243, 229, 184, 0.12), transparent 60%),
+        linear-gradient(135deg, var(--navy-1), var(--navy-2));
+    border-bottom: 3px solid var(--era);
+}
+.gens-card__chip {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 8px;
+    background: linear-gradient(160deg, var(--era), var(--era-deep));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(243, 229, 184, 0.45);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+.gens-card__who { min-width: 0; }
+.gens-card__kicker {
+    margin: 0;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(243, 229, 184, 0.72);
+}
+.gens-card__name {
+    margin: 0.12rem 0 0;
+    font-family: var(--font-reference);
+    font-size: 1.02rem;
+    line-height: 1.2;
+    color: #fff;
+}
+.gens-card__name[lang="ar"] { font-family: "Scheherazade New", "Amiri", serif; font-size: 1.25rem; line-height: 1.35; }
+.gens-card__ar {
+    margin-inline-start: auto;
+    padding-inline-start: 0.5rem;
+    font-family: "Scheherazade New", "Amiri", serif;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    color: var(--gold-light, #f3e5b8);
+}
+
+.gens-card__span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.55rem;
+    padding: 0.7rem 0.95rem 0.15rem;
+}
+.gens-card__span-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+}
+.gens-card__years {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+.gens-card__meta { font-size: 0.74rem; color: var(--ink-soft); }
+
+.gens-card__chart { display: block; width: 100%; height: auto; padding: 0.2rem 0.35rem 0; }
+.gens-card__chart text { font-family: var(--font-ui); }
+.gens-card .gc-lane { font-size: 7.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--ink-soft); }
+.gens-card .gc-lane--him { letter-spacing: 0.02em; text-transform: none; font-size: 8.5px; fill: #6b4e12; }
+.gens-card .gc-era { opacity: 0.3; }
+.gens-card .gc-era.is-his { opacity: 0.6; }
+.gens-card .gc-era.is-on { opacity: 1; stroke: #c8a23d; stroke-width: 1.5; }
+.gens-card .gc-era-name { font-size: 8px; font-weight: 600; fill: rgba(255, 255, 255, 0.92); }
+.gens-card .gc-era-name.is-on { font-size: 9px; font-weight: 700; fill: #fff; }
+.gens-card .gc-overlap { opacity: 0.1; }
+.gens-card .gc-guide { stroke-width: 1; stroke-dasharray: 2 2; opacity: 0.7; }
+.gens-card .gc-him { fill: #c8a23d; stroke: rgba(107, 78, 18, 0.45); stroke-width: 0.75; }
+.gens-card .gc-him-tail { stroke: #c8a23d; stroke-width: 2; stroke-dasharray: 2 2.5; stroke-linecap: round; }
+.gens-card .gc-death { stroke: var(--ink); stroke-width: 1.4; }
+.gens-card .gc-era-name.is-over { font-size: 8.5px; fill: var(--ink); }
+.gens-card .gc-death-label { font-size: 8px; font-weight: 600; fill: var(--ink); }
+/* labels that a dashed guide can run through carry a halo of the card's paper */
+.gens-card .gc-death-label, .gens-card .gc-era-name.is-over, .gens-card .gc-lane {
+    paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round;
+}
+.gens-card .gc-axis { stroke: rgba(15, 36, 64, 0.28); stroke-width: 1; }
+.gens-card .gc-tick { stroke: rgba(15, 36, 64, 0.28); stroke-width: 1; }
+.gens-card .gc-tick-label { font-size: 8px; fill: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+.gens-card__verdict {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0.35rem 0.95rem 0;
+    padding: 0.5rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    background: rgba(15, 36, 64, 0.05);
+}
+.gens-card__verdict i {
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-top: 0.3rem;
+    border-radius: 50%;
+}
+.gens-card__verdict.is-with { background: rgba(200, 162, 61, 0.15); color: #4f3a0c; }
+.gens-card__verdict.is-with i { background: #c8a23d; box-shadow: 0 0 0 2px rgba(200, 162, 61, 0.3); }
+.gens-card__verdict.is-meet i { border: 1.5px solid var(--era); }
+.gens-card__verdict.is-apart { color: var(--ink-soft); }
+.gens-card__verdict.is-apart i { background: rgba(15, 36, 64, 0.22); }
+.gens-card__note { margin: 0.45rem 0.95rem 0.8rem; font-size: 0.66rem; line-height: 1.4; color: #848d9a; }
+
+@media (prefers-reduced-motion: reduce) {
+    .gens-card, .gens-card.is-open, .gens-card__arrow,
+    .hub-hero--rijal .gens.is-live .gens__mark { transition: none; }
+}
+
+/* ── Arabic set to be read, not squinted at (2026-12-05) ──────────────────────────────────
+   Scheherazade draws small for its nominal size, and at 22px an entry of al-Najāshī read
+   like the 16px English beside it; on the Arabic page the lines around it — the book, the
+   page, the edition, «ذُكر في أصحاب…», the grade — were 12.8–15px of a UI face, which is
+   fine print. The entry text goes to 26px (24px on a phone) with more leading; the Arabic
+   names set in a sentence, the chips and the lists come up with it; and on the Arabic page
+   the citation lines are brought to a size a reader can hold at arm's length. */
+#narrator-view .narrator-entry__text[dir="rtl"],
+#narrator-view .narrator-entry__text .arabic-text {
+    font-size: 1.65rem;
+    line-height: 1.9;
+}
+
+#narrator-view .narrator-entry__text[dir="rtl"] {
+    max-width: 32em;
+}
+
+#narrator-view .narrator-entry__heading {
+    font-size: 1.35rem;
+}
+
+#narrator-view .narrator-entry__series-heading {
+    font-size: 1.2rem;
+}
+
+
+
+/* The names the books print, in Arabic on either page, in the Teachers & students lists. */
+html[lang="ar"] #narrator-view .chains__name,
+#narrator-view .chains__list--unknown .chains__name {
+    font-size: 1.15rem;
+}
+
+html[lang="ar"] #narrator-view .chains__narration-text {
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+html[lang="ar"] #narrator-view .narrator-entry__book {
+    font-size: 1.15rem;
+}
+
+html[lang="ar"] #narrator-view .narrator-entry__author,
+html[lang="ar"] #narrator-view .narrator-entry__page,
+html[lang="ar"] #narrator-view .narrator-entry__edition,
+html[lang="ar"] #narrator-view .narrator-entry__note,
+html[lang="ar"] #narrator-view .narrator-entry__series,
+html[lang="ar"] #narrator-view .narrator-entry__series-line,
+html[lang="ar"] #narrator-view .narrator-entry__generation,
+html[lang="ar"] #narrator-view .narrator-entry__generation span,
+html[lang="ar"] #narrator-view .narrator-entry__label,
+html[lang="ar"] #narrator-view .narrator-entry__cite,
+html[lang="ar"] #narrator-view .narrator-entry__long summary {
+    font-size: 0.98rem;
+    line-height: 1.7;
+}
+
+html[lang="ar"] #narrator-view .narrator-entry__grade {
+    font-size: 0.95rem;
+}
+
+html[lang="ar"] #narrator-view .hadith-reading-foot .text-toggle {
+    font-size: 0.85rem;
+}
+
+html[lang="ar"] #narrator-view .chains__books,
+html[lang="ar"] #narrator-view .chains__here {
+    font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+    #narrator-view .narrator-entry__text[dir="rtl"],
+    #narrator-view .narrator-entry__text .arabic-text {
+        font-size: 1.5rem;
+        line-height: 1.85;
+    }
+}
+
+/* And the Arabic page's own labels: section heads, notes, the basis under each list, the
+   «show more», the report link. 11–13px is legible in Latin and is not in Arabic, whose
+   letters close up into each other well before Latin ones do; nothing here goes under 15px. */
+html[lang="ar"] #narrator-view .hub-group__label,
+html[lang="ar"] #narrator-view .hub-group__note,
+html[lang="ar"] #narrator-view .narrator-stands__note,
+html[lang="ar"] #narrator-view .narrator-stands__position,
+html[lang="ar"] #narrator-view .narrator-stands__why,
+html[lang="ar"] #narrator-view .narrator-report__link,
+html[lang="ar"] #narrator-view .narrator-report__note,
+html[lang="ar"] #narrator-view .narrator-provenance,
+html[lang="ar"] #narrator-view .chains__basis,
+html[lang="ar"] #narrator-view .chains__unknown > summary,
+html[lang="ar"] #narrator-view .text-toggle,
+html[lang="ar"] #narrator-view .text-toggle span {
+    font-size: 0.98rem;
+    line-height: 1.7;
+}
+
+html[lang="ar"] #narrator-view .chains__books,
+html[lang="ar"] #narrator-view .chains__here,
+html[lang="ar"] #narrator-view .hadith-reading-foot .text-toggle {
+    font-size: 0.95rem;
+}
+
+/* The basis line under each list, on the English page too: 11px of grey capitals. */
+#narrator-view .chains__basis {
+    font-size: 0.8rem;
+}
+
+
+
+/* The madhhab rows: the book's name, then its own words, quoted. */
+.narrator-madhhab__quote {
+    margin: 0 0 0.35rem;
+    line-height: 1.7;
+}
+
+.narrator-madhhab__book {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-inline-end: 0.5rem;
+}
+
+.narrator-madhhab__rejects {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-inline-end: 0.35rem;
+}
+
+/* A row the chains print side by side but the dates doubt: kept, and quietly marked. */
+.chains__row--doubt .chains__name a,
+.chains__row--doubt .chains__name span {
+    text-decoration: underline dotted;
+    text-decoration-color: var(--text-muted);
+    text-underline-offset: 3px;
+    cursor: help;
+}
+
+.narrator-madhhab th {
+    padding-inline-end: 1.5rem;
+    white-space: normal;
+    vertical-align: top;
+}
+
+/* The band's figure is a link into the search filtered to this man (issue #170). It keeps
+   the figure's own look; only the underline says it is a link. */
+.corpus-band__narrations {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgba(36, 91, 198, 0.35);
+    text-underline-offset: 4px;
+}
+.corpus-band__narrations:hover { text-decoration-color: currentColor; }
+.corpus-band__narrations:focus-visible { outline: 3px solid #245bc6; outline-offset: 3px; }
+
+/* ── The Arabic page, one scale (2026-12-11) ───────────────────────────────────────────
+   The 2026-12-05 pass brought the Arabic text up; what was left was a page without a
+   scale. Section heads were 15.7px grey, the same size and colour as the notes under them,
+   so nothing marked where a section began; quotations ran 26px beside 15px citations; the
+   name chips were 20px banners; the hero's labels were 10px and its figures sat across the
+   box from the summary they qualify (flex-end is the left on a right-to-left page); the
+   verdict's page sat at the far edge of a 1200px row, and the collection band split its two
+   figures to opposite edges.
+   One scale now: heads 19px navy, body and citations 16px, quotations 24px of Naskh, names
+   18px, labels never under 13px - and things that belong together sit together. */
+
+/* The head: the figures under the summary, each a label above its value. */
+html[lang="ar"] .narrator-page .rijal__foot {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem 2.6rem;
+}
+
+html[lang="ar"] .narrator-page .rijal__gens:empty {
+    display: none;
+}
+
+html[lang="ar"] .narrator-page .hub-hero__stats {
+    justify-content: flex-start;
+    gap: 0.75rem 2.6rem;
+}
+
+html[lang="ar"] .narrator-page .hub-stat {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+}
+
+html[lang="ar"] .narrator-page .hub-stat__label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    opacity: 0.82;
+}
+
+html[lang="ar"] .narrator-page .hub-stat__value {
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+
+html[lang="ar"] .narrator-page .hub-hero__seal-key {
+    font-size: 0.75rem;
+}
+
+html[lang="ar"] .narrator-page .hub-hero__seal-note {
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+/* In this collection: the count and where his narrations sit, and beneath, the men beside him. */
+html[lang="ar"] .narrator-page .corpus-band__label {
+    font-size: 0.88rem;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+html[lang="ar"] .narrator-page .corpus-band__row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+}
+
+html[lang="ar"] .narrator-page .corpus-band__row > * {
+    margin-inline-start: 0;
+}
+
+html[lang="ar"] .narrator-page .corpus-band__figure {
+    font-size: 1.02rem;
+}
+
+html[lang="ar"] .narrator-page .corpus-band__count {
+    font-size: 1.45rem;
+}
+
+html[lang="ar"] .narrator-page .corpus-band__link {
+    font-size: 1rem;
+}
+
+html[lang="ar"] .narrator-page .corpus-band__note {
+    font-size: 0.88rem;
+    line-height: 1.8;
+}
+
+html[lang="ar"] .narrator-page .narrator-tab {
+    font-size: 1rem;
+}
+
+html[lang="ar"] .narrator-page .narrator-tab__count {
+    font-size: 0.82rem;
+}
+
+/* Section heads that read as heads. */
+html[lang="ar"] #narrator-view .hub-group__label {
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    color: var(--primary, #10233f);
+    margin-block: 0.4rem 1rem;
+}
+
+html[lang="ar"] #narrator-view .hub-group__note {
+    font-size: 0.95rem;
+}
+
+html[lang="ar"] #narrator-view section {
+    margin-block-end: 2.4rem;
+}
+
+/* Where each book stands: the book, then its verdict and the page beside it. */
+html[lang="ar"] #narrator-view .narrator-stands__table th {
+    width: 13rem;
+    padding: 0.7rem 0 0.7rem 1.25rem;
+    text-align: start;
+    font-family: var(--font-ui);
+    font-size: 1.02rem;
+    vertical-align: middle;
+}
+
+html[lang="ar"] #narrator-view .narrator-stands__table td {
+    padding: 0.6rem 0;
+}
+
+html[lang="ar"] #narrator-view .narrator-stands__entry,
+html[lang="ar"] #narrator-view .narrator-stands__position {
+    display: inline-flex;
+    width: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+}
+
+html[lang="ar"] #narrator-view .narrator-stands__entry {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+html[lang="ar"] #narrator-view .narrator-stands__position {
+    align-items: baseline;
+    gap: 0.7rem;
+    padding: 0.15rem 0.8rem;
+    border-radius: 999px;
+}
+
+html[lang="ar"] #narrator-view .narrator-stands__table .narrator-stands__page {
+    margin-inline-start: 0;
+    font-size: 0.9rem;
+}
+
+html[lang="ar"] #narrator-view .narrator-stands__word-ar {
+    font-size: 1.45rem;
+    line-height: 1.5;
+}
+
+/* What the books say: label and line, at the body size. */
+html[lang="ar"] #narrator-view .narrator-facts__list dt {
+    font-size: 0.92rem;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+html[lang="ar"] #narrator-view .narrator-facts__list dd {
+    font-size: 1.02rem;
+    line-height: 1.8;
+}
+
+html[lang="ar"] #narrator-view .narrator-facts__source {
+    font-size: 0.92rem;
+}
+
+
+
+html[lang="ar"] #narrator-view .narrator-names__all,
+html[lang="ar"] #narrator-view .narrator-names__group-label {
+    font-size: 0.95rem;
+}
+
+/* Tarājim: the quotation leads, a step above the citation lines, not three. */
+html[lang="ar"] #narrator-view .narrator-entry__text[dir="rtl"],
+html[lang="ar"] #narrator-view .narrator-entry__text .arabic-text {
+    font-size: 1.5rem;
+    line-height: 1.95;
+}
+
+html[lang="ar"] #narrator-view .narrator-entry__book {
+    font-size: 1.2rem;
+}
+
+html[lang="ar"] #narrator-view .narrator-entry__author,
+html[lang="ar"] #narrator-view .narrator-entry__page,
+html[lang="ar"] #narrator-view .narrator-entry__edition,
+html[lang="ar"] #narrator-view .narrator-entry__note,
+html[lang="ar"] #narrator-view .narrator-entry__series,
+html[lang="ar"] #narrator-view .narrator-entry__series-line,
+html[lang="ar"] #narrator-view .narrator-entry__cite {
+    font-size: 1rem;
+}
+
+html[lang="ar"] #narrator-view .narrator-entry__series-heading {
+    font-size: 1.12rem;
+}
+
+/* Teachers & students: the basis line was #b3bfce, 1.8:1 on this ground. */
+html[lang="ar"] #narrator-view .chains__basis {
+    color: var(--rv-quiet);
+}
+
+html[lang="ar"] .narrator-page .folio-colophon p {
+    font-size: 0.92rem;
+    line-height: 1.8;
+}
+
+@media (max-width: 768px) {
+    html[lang="ar"] #narrator-view .narrator-stands__table th {
+        width: auto;
+        padding-inline-end: 0;
+    }
+
+    html[lang="ar"] #narrator-view .narrator-entry__text[dir="rtl"],
+    html[lang="ar"] #narrator-view .narrator-entry__text .arabic-text {
+        font-size: 1.38rem;
+    }
+
+    html[lang="ar"] .narrator-page .hub-hero__title {
+        font-size: 2.2rem;
+        line-height: 1.45;
+    }
+}
+
+/* On a phone the seal beside the name left the name 227px of a 390px panel, and a four-word
+   name broke over three lines. The seal moves up into the corner beside the eyebrow, and the
+   name takes the panel's whole width. Both pages. */
+@media (max-width: 767.98px) {
+    .hub-hero--rijal .rijal__head {
+        display: block;
+    }
+
+    .hub-hero--rijal .hub-hero__seal {
+        position: absolute;
+        top: 0;
+        inset-inline-end: 0;
+    }
+
+    .hub-hero--rijal .hub-hero__seal svg {
+        width: 3.6rem;
+        height: 3.6rem;
+    }
+
+    .hub-hero--rijal .hub-hero__eyebrow {
+        display: flex;
+        align-items: center;
+        min-height: 3.6rem;
+        margin-bottom: 0.5rem;
+        padding-inline-end: 4.5rem;
+    }
+}
+
+/* The two men of a teachers & students row, marked where the opened narration's chain names
+   them: the reader opened the row to see them side by side, so they should not have to hunt
+   for them in a line of names. */
+#narrator-view .chains__narration-text mark.chains__man {
+    background: rgba(15, 103, 102, 0.14);
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 0.12em;
+}
+
+/* ── The rijal hub: the seven books and what a page shows ──────────────────────
+   The rows reuse the verdict table's lines and type; inside a row the author is the
+   quiet half and what the book is the readable one. */
+.rijal-books { margin-top: 2rem; }
+.rijal-books__author {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+.rijal-books__about {
+    display: block;
+    margin-top: 0.2rem;
+    line-height: 1.55;
+}
+p.rijal-books__about { max-width: 52rem; margin: 0.6rem 0 0; }
+/* The base th pads its right side and aligns left, which in Arabic put the book's name
+   flush against its author. Logical sides, so either direction keeps the gap. */
+.rijal-books .narrator-stands__table th {
+    width: 15rem;
+    padding-inline: 0 1.25rem;
+    text-align: start;
+}
+
+/* ── Every narrator, listed ─────────────────────────────────────────────── */
+.narrator-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    column-gap: 2.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+.narrator-list__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+}
+.narrator-list__row a { min-width: 0; text-decoration: none; }
+.narrator-list__en, .narrator-list__ar { display: block; }
+/* Under the English name, not hung from its far end. */
+html[dir="ltr"] .narrator-list__ar { text-align: left; }
+.narrator-list__city, .narrator-list__where { font-size: 0.85rem; color: var(--text-muted); }
+.narrator-list__city { flex: none; max-width: 40%; text-align: end; }
+.narrator-pages { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.5rem; }
+.narrator-pages > * {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-decoration: none;
+}
+.narrator-pages > a:hover { border-color: var(--gold); background: var(--gold-bg); }
+.narrator-pages > [aria-current] { font-weight: 700; background: var(--gold-bg); }
+
+/* ── Also named ──────────────────────────────────────────────────────────
+   Names to read, so they are set as a list: the English at one end of a ruled row and the
+   Arabic at the other, in the hand of the tables above. As gold pills they looked like
+   filters, and nothing happened when one was pressed. */
+#narrator-view .name-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    column-gap: 3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#narrator-view .name-list__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+#narrator-view .name-list__en {
+    font-size: 0.97rem;
+    line-height: 1.6;
+    color: var(--text, #1a1a2e);
+}
+
+/* At the far end of the row on the English page, English beside it or not. A physical margin:
+   the span is itself right to left, so its own inline start is the right-hand side. */
+#narrator-view .name-list__ar {
+    margin-left: auto;
+    font-family: var(--font-arabic);
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: var(--text, #1a1a2e);
+}
+
+html[lang="ar"] #narrator-view .name-list__ar { margin-left: 0; }
+
+#narrator-view .narrator-names__group {
+    display: block;
+    margin-top: 1.5rem;
+}
+
+#narrator-view .narrator-names__group-label {
+    margin: 0 0 0.2rem;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-secondary, #4a5568);
+}
+
+html[lang="ar"] #narrator-view .narrator-names__group-label { font-size: 0.95rem; }
+
+/* ── The finder over Teachers & students ───────────────────────────────── */
+#narrator-view .finder { margin: 0 0 2.2rem; }
+
+#narrator-view .finder__label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.97rem;
+    font-weight: 600;
+    color: var(--text, #1a1a2e);
+}
+
+#narrator-view .finder__input {
+    display: block;
+    width: 100%;
+    max-width: 34rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #8593a6;
+    border-radius: 8px;
+    background: var(--surface, #fff);
+    font: inherit;
+    font-size: 1rem;
+    color: var(--text, #1a1a2e);
+}
+
+#narrator-view .finder__input:focus-visible {
+    outline: 2px solid var(--navy-700, #1e3a5f);
+    outline-offset: 1px;
+}
+
+#narrator-view .finder__hint,
+#narrator-view .finder__say {
+    margin: 0.4rem 0 0;
+    font-size: 0.85rem;
+    color: var(--rv-quiet);
+}
+
+#narrator-view .finder__say { margin-top: 1rem; font-size: 0.95rem; }
+
+#narrator-view .finder__results .chains__list { margin-top: 0.9rem; }
+
+#narrator-view .finder__who { flex: 1 1 16rem; min-width: 0; }
+
+#narrator-view .finder__matched,
+#narrator-view .finder__life,
+#narrator-view .finder__none,
+#narrator-view .finder__through {
+    display: block;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--rv-quiet);
+}
+
+#narrator-view .finder__matched { color: var(--text, #1a1a2e); }
+
+/* After the label, not before the button: there it was underlined with the count. */
+#narrator-view .finder__doubt::after {
+    content: "\00a0·\00a0";
+    font-weight: 400;
+    color: var(--rv-quiet);
+}
+
+/* On a phone three books and a count are wider than the screen: they go under the name. */
+@media (max-width: 640px) {
+    #narrator-view .chains__row { flex-wrap: wrap; }
+    #narrator-view .chains__books { flex: 0 1 auto; text-align: start; }
+}
+
+/* The lists below, narrowed to the name typed: what does not answer goes, what does is
+   tinted, and the words that answered are marked. */
+#narrator-view .chains__row[hidden],
+#narrator-view .is-filtered .chains__basis,
+#narrator-view .is-filtered .chains__sub,
+#narrator-view .is-filtered .chains__note { display: none; }
+
+#narrator-view .is-filtered .chains__side .chains__row,
+#narrator-view .is-filtered .chains__imams .chains__row { background: var(--gold-bg, #fdf8ed); }
+
+#narrator-view mark.finder__hit {
+    padding: 0.05em 0.15em;
+    border-radius: 3px;
+    background: #f3dc95;
+    color: inherit;
+}
+
+#narrator-view .finder__empty {
+    margin: 0;
+    padding: 0.62rem 0.6rem;
+    font-size: 0.9rem;
+    color: var(--rv-quiet);
+}
+
+html[lang="ar"] #narrator-view .finder__matched,
+html[lang="ar"] #narrator-view .finder__life,
+html[lang="ar"] #narrator-view .finder__none,
+html[lang="ar"] #narrator-view .finder__through,
+html[lang="ar"] #narrator-view .finder__hint { font-size: 0.98rem; }

@@ -1,0 +1,41 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: rewayaat-v2
+  namespace: rewayaat-v2
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: rewayaat-v2
+  # Pinned to one: there is no node with room for a second copy that stays, so the HPA is
+  # deliberately inert (min == max). deployment.yaml sets replicas too, and Argo selfHeal reverts
+  # any scale-out, so a higher max needs that changed as well.
+  minReplicas: 1
+  maxReplicas: 1
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  # An MCP session lives in the memory of the pod that created it, and the SDK has no
+  # shared store, so removing a pod ends every conversation it was holding - the client
+  # gets 404 on its next call, mid-answer. The default scale-down window is 5 minutes,
+  # which under the ordinary up-and-down of site traffic was taking pods away often
+  # enough to break connector sessions while they were still being used: 16 of 62 /mcp
+  # requests were session-not-found during one such window.
+  #
+  # The behavior block is kept for when maxReplicas is raised again: scaling up stays
+  # responsive, scaling down waits half an hour of genuinely low CPU and then removes one
+  # pod at a time, slower than any reasonable conversation.
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 1800
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 600

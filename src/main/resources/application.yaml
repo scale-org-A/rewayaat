@@ -1,0 +1,72 @@
+server:
+  port: 8002
+
+spring:
+  mvc:
+    async:
+      request-timeout: 180s
+
+elasticsearch:
+  host: ${ELASTIC_HOST:localhost}
+  port: ${ELASTIC_PORT:9200}
+  index: ${REWAYAAT_INDEX:rewayaat_hadith}
+
+# Whether the Arabic site may be advertised and indexed. True is the steady state;
+# production holds it false for the length of the release so that /ar can be verified
+# there before it is discoverable. See ArabicIndexing and docs/arabic-release.md.
+arabic:
+  indexable: ${ARABIC_INDEXABLE:true}
+
+rewayaat:
+  users-index: ${REWAYAAT_USERS_INDEX:rewayaat_users}
+  app-base-url: ${APP_BASE_URL:http://localhost:8002}
+  mail-from: ${MAIL_FROM:no-reply@rewayaat.local}
+  auth:
+    verify-token-hours: ${AUTH_VERIFY_TOKEN_HOURS:48}
+    reset-token-hours: ${AUTH_RESET_TOKEN_HOURS:2}
+    session-hours: ${AUTH_SESSION_HOURS:720}
+    password-min-length: ${AUTH_PASSWORD_MIN_LENGTH:6}
+    expose-debug-tokens: ${AUTH_EXPOSE_DEBUG_TOKENS:false}
+
+management:
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: prometheus,info,metrics,health
+  health:
+    sensitive: false
+    elasticsearch:
+      enabled: false
+  security:
+    enabled: false
+  endpoint:
+    health:
+      show-details: always
+  server:
+    port: 8003
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+tafsir:
+  index: ${TAFSIR_INDEX:rewayaat_tafsir}
+  source-dir: ${TAFSIR_SOURCE_DIR:/tmp/tafsir-sources}
+  fetch-delay: ${TAFSIR_FETCH_DELAY:1000}
+  dry-run: ${TAFSIR_DRY_RUN:false}
+  force: ${TAFSIR_FORCE:false}
+  extractor: ${TAFSIR_EXTRACTOR:enlightening-commentary}
+  batch-size: ${TAFSIR_BATCH_SIZE:100}
+
+quranic:
+  insights:
+    enabled: ${QURANIC_INSIGHTS_ENABLED:true}
+    index: ${QURANIC_INSIGHTS_INDEX:rewayaat_quranic_light}
+    max-candidates: ${QURANIC_INSIGHTS_MAX_CANDIDATES:10}
+    agent:
+      url: ${QURANIC_INSIGHTS_AGENT_URL:}
+      key: ${QURANIC_INSIGHTS_AGENT_KEY:}
+      max-input-tokens: ${QURANIC_INSIGHTS_AGENT_MAX_INPUT_TOKENS:30000}

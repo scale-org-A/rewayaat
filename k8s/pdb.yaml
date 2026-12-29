@@ -1,0 +1,11 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: rewayaat-v2
+  namespace: rewayaat-v2
+spec:
+  # maxUnavailable, not minAvailable: with one replica, minAvailable 1 would refuse every drain.
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: rewayaat-v2

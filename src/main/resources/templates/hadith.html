@@ -1,0 +1,304 @@
+<!doctype html>
+<html th:lang="${htmlLang} ?: 'en'" th:dir="${htmlDir} ?: 'ltr'" lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${seoTitle}">Hadith — HDP</title>
+    <meta name="description" th:content="${seoDescription}"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+    <link rel="canonical" th:href="${canonicalUrl}"/>
+    <!--/* The Arabic narration page is reachable but not indexed: its body is the narration,
+         already Arabic on the English page, so indexing both would be the same text twice. */-->
+    <meta th:if="${robotsDirective != null}" name="robots" th:content="${robotsDirective}"/>
+
+    <!--/* Open Graph */-->
+    <meta property="og:type" content="article"/>
+    <meta property="og:site_name" content="HDP - The Hadith Database"/>
+    <meta property="og:title" th:content="${seoTitle}"/>
+    <meta property="og:description" th:content="${seoDescription}"/>
+    <meta property="og:url" th:content="${canonicalUrl}"/>
+    <!--/* Generated per narration, so a shared link previews this hadith rather than the site logo. */-->
+    <meta property="og:image" th:content="${baseUrl + '/hadith/' + hadithId + '/card.png'}"/>
+    <meta property="og:image:width" content="1200"/>
+    <meta property="og:image:height" content="630"/>
+    <meta property="og:image:alt" th:content="${seoTitle}"/>
+
+    <!--/* Twitter Card */-->
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:title" th:content="${seoTitle}"/>
+    <meta name="twitter:description" th:content="${seoDescription}"/>
+    <meta name="twitter:image" th:content="${baseUrl + '/hadith/' + hadithId + '/card.png'}"/>
+    <meta name="twitter:image:alt" th:content="${seoTitle}"/>
+
+    <!--/* JSON-LD Structured Data */-->
+    <script type="application/ld+json" th:utext="${jsonLd}"></script>
+    <script type="application/ld+json" th:utext="${breadcrumbJsonLd}" th:if="${breadcrumbJsonLd != null}"></script>
+
+    <!--/* Styles */-->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css" rel="stylesheet"/>
+    <link href="/css/sweetalert.css" rel="stylesheet" th:href="@{/css/sweetalert.css}"/>
+    <link href="/css/noty.css" rel="stylesheet" th:href="@{/css/noty.css}"/>
+    <link href="/css/manuscript.css" rel="stylesheet" th:href="@{/css/manuscript.css}"/>
+    <!--/* These two heads are hand-rolled rather than the sitehead fragment, and they
+         were loading manuscript.css alone. Both carry the site nav, whose
+         marked-up placeholder is styled here, and the hadith page carries the
+         rijāl panel and the narrator card as well: without this the placeholder
+         laid itself out as a static flex child and printed over the search
+         button. */-->
+    <link href="/css/narrator-cards.css" rel="stylesheet" th:href="@{/css/narrator-cards.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=Cormorant+Garamond:wght@500;600;700&family=Scheherazade+New:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap"
+          rel="stylesheet"/>
+    <link href="/css/pace.css" rel="stylesheet" th:href="@{/css/pace.css}"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+          crossorigin="anonymous" referrerpolicy="no-referrer"/>
+    <style>
+        .hp-hero { padding-top: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--bs-border-color); margin-bottom: 2rem; }
+        .hp-hero__book { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 1.75rem; line-height: 1.2; color: var(--bs-body-color); margin-bottom: 0.25rem; }
+        .hp-hero__number { font-family: 'Literata', serif; font-size: 1.1rem; color: var(--bs-secondary-color); }
+        .hp-hero__path { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.75rem; font-size: 0.9rem; color: var(--bs-secondary-color); }
+        .hp-hero__path-sep { opacity: 0.4; }
+        .hp-hero__path-link { color: var(--bs-secondary-color); text-decoration: none; }
+        .hp-hero__path-link:hover { color: var(--bs-body-color); text-decoration: underline; }
+        .hp-hero__path-current { color: var(--bs-body-color); font-weight: 500; }
+        .hp-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+        .hp-tag { display: inline-block; padding: 0.15rem 0.6rem; font-size: 0.78rem; border-radius: 999px; background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); }
+        .hp-text-block { padding: 0; }
+        .hp-text-block__arabic { font-family: 'Scheherazade New', serif; font-size: 1.6rem; line-height: 2.2; direction: rtl; text-align: right; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--bs-border-color); }
+        .hp-text-block__english { font-family: 'Literata', serif; font-size: 1.1rem; line-height: 1.75; }
+        .hp-meta-row { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--bs-border-color); }
+        .hp-meta-item { font-size: 0.85rem; }
+        .hp-meta-item__label { color: var(--bs-secondary-color); font-weight: 500; }
+        .hp-back { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 2rem; font-size: 0.9rem; color: var(--bs-secondary-color); text-decoration: none; }
+        .hp-back:hover { color: var(--bs-body-color); }
+        .hp-share__btn { background: none; border: 1px solid var(--bs-border-color); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.85rem; color: var(--bs-secondary-color); cursor: pointer; transition: all 0.2s; font-family: inherit; }
+        .hp-share__btn:hover { color: var(--bs-body-color); border-color: var(--bs-secondary-color); background: var(--bs-tertiary-bg); }
+        .hp-share__toast { display: inline-block; margin-left: 0.75rem; font-size: 0.8rem; color: #198754; opacity: 0; transition: opacity 0.3s; }
+        .hp-share__toast.show { opacity: 1; }
+        .hp-related { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--bs-border-color); }
+        .hp-related__title { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 1.3rem; margin-bottom: 0.85rem; }
+        .hp-related__list { list-style: none; padding: 0; margin: 0; }
+        .hp-related__list li { padding: 0.6rem 0; border-bottom: 1px solid var(--bs-border-color); }
+        .hp-related__list a { font-family: 'Literata', serif; font-weight: 600; text-decoration: none; }
+        .hp-related__list a:hover { text-decoration: underline; }
+        .hp-related__excerpt { display: block; font-size: 0.88rem; line-height: 1.5; color: var(--bs-secondary-color); margin-top: 0.15rem; }
+        .hp-onward { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top site-nav">
+    <div class="container">
+        <div class="navbar-top w-100 d-flex align-items-center flex-wrap gap-3">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="/" th:href="@{${arPrefix} ?: '' } + '/'">
+                <img th:if="${academyHost}" src="/img/Alilogov2-transparent.png"
+                     th:src="${isArabic} ? @{/img/Alilogov2-ar-transparent.png} : @{/img/Alilogov2-transparent.png}"
+                     class="brand-logo--full brand-logo--full-v2 d-none d-md-block"
+                     alt="ALI Logo" th:alt="#{footer.academyFull}"/>
+                <img th:if="${academyHost}" src="/img/ali_icon.png" th:src="@{/img/ali_icon.png}" class="brand-logo--icon d-md-none" alt="ALI"/>
+                <img th:unless="${academyHost}" src="/img/hdb-emblem.webp"
+                     th:src="@{/img/hdb-emblem.webp}" class="brand-logo--emblem"
+                     width="300" height="304" alt="The Hadith Database" th:alt="#{site.name}"/>
+            </a>
+            <div th:replace="~{fragments/site :: navlinks('books')}"></div>
+            <div th:replace="~{fragments/site :: navsearch}"></div>
+
+            <div class="menu-context-row ms-auto">
+                <div class="d-flex gap-2 top-actions flex-nowrap">
+                    <button class="btn btn-dark btn-sm top-action auth-action" id="authSignInBtn" type="button">
+                        <i class="fa fa-right-to-bracket" aria-hidden="true"></i>
+                        <span class="auth-action__label" th:text="#{nav.signin}">Sign In</span>
+                    </button>
+                    <div class="profile-menu d-none" id="authProfileShell">
+                        <button class="top-action profile-chip" id="authProfileBtn" type="button"
+                                aria-label="Open profile" th:aria-label="#{nav.profile.open}" aria-expanded="false">
+                            <span class="profile-chip__avatar" id="authProfileInitial">R</span>
+                            <span class="profile-chip__meta">
+                                <span class="profile-chip__name" id="authProfileName" th:text="#{nav.account}">Account</span>
+                            </span>
+                            <i class="fa fa-angle-down" aria-hidden="true"></i>
+                        </button>
+                        <div class="profile-dropdown d-none" id="authProfileMenu" aria-hidden="true"></div>
+                    </div>
+                    <!--/* Globe rather than a word: the icon reads the same in both
+                         languages, and last in the row so it sits on the outer edge,
+                         which mirrors on its own. */-->
+                    <div th:replace="~{fragments/site :: navmenu}"></div>
+                    <a th:if="${switchLocalePath != null}" class="top-action lang-toggle"
+                       th:href="@{${switchLocalePath}}"
+                       th:hreflang="${switchLocaleTag}"
+                       th:attr="data-set-locale=${switchLocaleTag}"
+                       th:title="${isArabic} ? #{lang.switchToEnglish} : #{lang.switchToArabic}"
+                       th:aria-label="${isArabic} ? #{lang.switchToEnglish} : #{lang.switchToArabic}">
+                        <i class="fa fa-globe" aria-hidden="true"></i>
+                        <span class="lang-toggle__label"
+                              th:text="${isArabic} ? #{lang.switchToEnglish} : #{lang.switchToArabic}">العربية</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    <article class="hadith-page">
+        <nav th:replace="~{fragments/site :: crumbtrail}"></nav>
+
+        <!--/* The same card the chapter pages and the search results render. This page used
+             to carry its own layout, which made the deepest and most-linked page in the
+             site the plainest one. */-->
+        <th:block th:with="ownPage=true">
+            <div th:replace="~{fragments/hadith-card :: card(${card}, ${hadith.number})}"></div>
+        </th:block>
+
+        <!--/* Related narrations. The pre-computed LLM-judged pairs were already in the
+             index and reachable only over an XHR a crawler never makes; rendered here
+             they become the internal link graph the corpus never had. */-->
+        <section class="hp-related" th:if="${!#lists.isEmpty(similar)}">
+            <h2 class="hp-related__title" th:text="#{hadith.similarNarrations}">Similar narrations</h2>
+            <ul class="hp-related__list">
+                <li th:each="item : ${similar}">
+                    <a th:href="${item.url}" th:text="${item.label}">Al-Kafi #1</a>
+                    <span class="hp-related__excerpt" th:text="${item.excerpt}">Excerpt</span>
+                </li>
+            </ul>
+        </section>
+
+        <div class="hp-onward">
+            <a th:if="${chapterUrl != null}" th:href="${chapterUrl}" class="hp-back">
+                <i class="fa fa-list" aria-hidden="true"></i>
+                <span th:text="#{hadith.allInChapterNamed(${chapterName})}">All narrations in this chapter</span>
+            </a>
+            <a href="/books" th:href="@{${arPrefix} ?: '' } + '/books'" class="hp-back">
+                <i class="fa fa-book" aria-hidden="true"></i> <span th:text="#{hadith.browseAllBooks}">Browse all books</span>
+            </a>
+            <a href="/" th:href="@{${arPrefix} ?: '' } + '/'" class="hp-back">
+                <i class="fa fa-arrow-left" aria-hidden="true"></i> <span th:text="#{hadith.searchMore}">Search more hadith</span>
+            </a>
+        </div>
+    </article>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="site-footer__grid">
+            <div>
+                <div class="site-footer__title" th:text="#{site.name}">Rewayaat</div>
+                <p class="site-footer__text" th:if="${academyHost}">
+                    <span th:text="#{footer.projectOf}">A project of the</span>
+                    <a href="https://academyofislam.com" target="_blank" rel="noopener noreferrer" class="site-footer__link" th:text="#{footer.academyFull}">Academy for Learning Islam</a>
+                    <span th:text="#{footer.blurb}">Search, browse, and study Shi'i narrations in Arabic and English.</span>
+                </p>
+                <p class="site-footer__text" th:unless="${academyHost}" th:text="#{site.footer.textOwn}">Search, browse, and study Shi'i narrations in Arabic and English.</p>
+            </div>
+            <div>
+                <div class="site-footer__label" th:text="#{footer.explore}">Explore</div>
+                <div class="site-footer__links">
+                    <a href="/updates.html" th:href="@{${arPrefix} ?: '' } + '/updates.html'" th:text="#{footer.updates}">Updates</a>
+                    <a href="/search_tips.html" th:href="@{${arPrefix} ?: '' } + '/search_tips.html'"
+                       th:text="#{footer.searchTips}">Search Tips</a>
+                    <a href="/swagger-ui.html" target="_blank" rel="noopener noreferrer" th:text="#{footer.apiDocs}">API Documentation</a>
+                </div>
+            </div>
+            <div>
+                <div class="site-footer__label" th:text="#{footer.contact}">Contact</div>
+                <div class="site-footer__links">
+                    <a href="/contact" th:href="@{${arPrefix} ?: '' } + '/contact'" th:text="#{footer.contactPage}">Write to us</a>
+                    <a href="https://github.com/rewayaat/rewayaat" target="_blank" rel="noopener noreferrer" th:text="#{footer.github}">GitHub Repository</a>
+                    <a th:if="${academyHost}" href="https://academyofislam.com" target="_blank" rel="noopener noreferrer" th:text="#{footer.academy}">Academy of Islam</a>
+                </div>
+            </div>
+        </div>
+        <div class="site-footer__bottom">
+            <span th:if="${academyHost}" th:utext="#{footer.rights}">&copy; 2026 Academy for Learning Islam (A.L.I.)</span>
+                    <span th:unless="${academyHost}" th:utext="#{footer.rightsOwn}">&copy; 2026 The Hadith Database</span>
+            <div class="site-footer__social">
+                <a href="https://github.com/rewayaat/rewayaat" target="_blank" rel="noopener noreferrer" title="GitHub"><i class="fa fa-github"></i></a>
+                <a href="/swagger-ui.html" target="_blank" rel="noopener noreferrer" title="REST API" th:title="#{footer.restApi}"><i class="fa fa-code"></i></a>
+                <a href="/contact" th:href="@{${arPrefix} ?: '' } + '/contact'" title="Write to us" th:title="#{footer.contactPage}"><i class="fa fa-envelope"></i></a>
+            </div>
+            <span th:text="#{footer.disclaimer}">Content and translations remain the responsibility of their original sources.</span>
+        </div>
+    </div>
+</footer>
+
+<!--/* GA4 */-->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3HSRTQD7GM"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-3HSRTQD7GM');
+</script>
+<th:block th:replace="~{fragments/i18n-js :: i18n}"></th:block>
+<script src="/js/share-card-modal.js" th:src="@{/js/share-card-modal.js}"></script>
+<script src="/js/sign-in-prompt.js" th:src="@{/js/sign-in-prompt.js}"></script>
+<script src="/js/my-notes.js" th:src="@{/js/my-notes.js}" defer></script>
+<script src="/js/narration-collapse.js" th:src="@{/js/narration-collapse.js}"></script>
+<script src="/js/narrator-preview.js" th:src="@{/js/narrator-preview.js}" defer></script>
+<script src="/js/verse-links.js" th:src="@{/js/verse-links.js}" defer></script>
+<script src="/js/rijal-chain.js" th:src="@{/js/rijal-chain.js}" defer></script>
+<script src="/js/publisher-edits.js" th:src="@{/js/publisher-edits.js}" defer></script>
+<script src="/js/tafsir-explanation.js" th:src="@{/js/tafsir-explanation.js}"></script>
+<script src="/js/hub-pages.js" th:src="@{/js/hub-pages.js}"></script>
+<script src="/js/meta-drawer.js" th:src="@{/js/meta-drawer.js}" defer></script>
+<script src="/js/site-announcement.js" th:src="@{/js/site-announcement.js}"></script>
+<script src="/js/locale-preference.js" th:src="@{/js/locale-preference.js}"></script>
+    <script src="/js/nav-menu.js" th:src="@{/js/nav-menu.js}" defer></script>
+    <script src="/js/support-nudge.js" th:src="@{/js/support-nudge.js}" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js" defer></script>
+    <script src="/js/matched-name.js" th:src="@{/js/matched-name.js}" defer></script>
+    <script src="/js/nav-search.js" th:src="@{/js/nav-search.js}" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+    var SHARE_URL = /*[[${canonicalUrl}]]*/ '';
+    var SHARE_TITLE = /*[[${seoTitle}]]*/ 'Hadith';
+
+    function shareHadith() {
+        if (navigator.share) {
+            navigator.share({ title: SHARE_TITLE, url: SHARE_URL }).catch(function() {});
+        } else {
+            var text = SHARE_TITLE + '\n' + SHARE_URL;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(showShareToast).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        }
+    }
+    function toggleHadithNotes() {
+        var body = document.getElementById('hadithNotesBody');
+        var btn = document.getElementById('hadithNotesToggle');
+        if (!body || !btn) return;
+        var clamped = body.classList.toggle('hadith-notes__body--clamped');
+        btn.setAttribute('aria-expanded', clamped ? 'false' : 'true');
+        btn.textContent = clamped
+            ? ((window.I18N || {})['js.showMore'] || 'Show more')
+            : ((window.I18N || {})['js.showLess'] || 'Show less');
+    }
+    function showShareToast() {
+        var toast = document.getElementById('shareToast');
+        if (!toast) return;
+        toast.style.display = 'inline-block';
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); setTimeout(function() { toast.style.display = 'none'; }, 300); }, 2000);
+    }
+    function fallbackCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = SHARE_TITLE + '\n' + SHARE_URL;
+        ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); showShareToast(); } catch(e) {}
+        document.body.removeChild(ta);
+    }
+</script>
+</body>
+</html>
